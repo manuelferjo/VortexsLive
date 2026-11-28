@@ -52,6 +52,7 @@
   item {amount="1" bd=null color="" data=null id="a3b" kind="giftbomb" p="twitch" parts=null roles=[] src=null srci=null t="ev" text="Ana ha regalado 1 suscripción al chat" uid="13" user="Ana"}
  > @badges=;display-name=Ana;id=a4;login=ana;msg-id=subgift;msg
  > @badges=;display-name=AnAnonymousGifter;id=a5;login=ananonym
+  item {amount=null bd=null color="" data=null id="a4" kind="other" p="twitch" parts=null roles=[] src=null srci=null t="ev" text="Ana ha regalado una suscripción a Luis" uid="13" user="Ana"}
   item {amount=null bd=null color="" data=null id="a5" kind="gift" p="twitch" parts=null roles=[] src=null srci=null t="ev" text="Anónimo ha regalado una suscripción a Marta" uid="274598607" user="Anónimo"}
  > @badges=broadcaster/1;display-name=OtroStreamer;id=a6;login=
   item {amount="320" bd=null color="" data=null id="a6" kind="raid" p="twitch" parts=null roles=["broadcaster"] src=null srci=null t="ev" text="OtroStreamer hace raid con 320 espectadores" uid="14" user="OtroStreamer"}
@@ -366,3 +367,8 @@
   item {amount=null bd=null color="" data=null id="s3" kind=null p="twitch" parts=[{e=null n=null x="canal desconocido"}] roles=[] src="otro canal" srci=null t="msg" text=null uid="33" user="SinNombre"}
  > @badges=;display-name=Fan;emotes=;id=s4;login=fan;msg-id=sha
   item {amount=null bd=null color="" data=null id="s4" kind="other" p="twitch" parts=null roles=[] src="CanalAmigo" srci="https://static-cdn.jtvnw.net/x.png" t="ev" text="Fan subscribed." uid="32" user="Fan"}
+ > @badges=;display-name=Generoso;id=s5a;login=generoso;msg-id=
+ > @badges=;display-name=Generoso;id=s5b;login=generoso;msg-id=
+ > @badges=;display-name=Fan2;id=s6;login=fan2;msg-id=sharedcha
+  item {amount=null bd=null color="" data=null id="s5a" kind="other" p="twitch" parts=null roles=[] src="CanalAmigo" srci="https://static-cdn.jtvnw.net/x.png" t="ev" text="Generoso ha regalado suscripciones a: Uno, Dos" uid="34" user="Generoso"}
+  item {amount=null bd=null color="" data=null id="s6" kind="other" p="twitch" parts=null roles=[] src="CanalAmigo" srci="https://static-cdn.jtvnw.net/x.png" t="ev" text="Fan2 subscribed." uid="35" user="Fan2"}
