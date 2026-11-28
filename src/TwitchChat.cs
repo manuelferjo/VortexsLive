@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
@@ -318,9 +319,20 @@ namespace StreamDelay
             var it = Base(m, "ev");
             string user = it.user;
             if (Tag(m, "login") == "ananonymousgifter") user = it.user = "Anónimo";
+            // En el chat compartido, el tipo real puede venir en source-msg-id.
+            if (id == "sharedchatnotice" && Tag(m, "source-msg-id").Length > 0) id = Tag(m, "source-msg-id");
+            bool fromOther = MarkSource(m, it);
+            // Lluvia de subs: después del aviso general llega un regalo suelto por cada persona. Se juntan
+            // en una línea con quién las ha recibido (tuyas o de otro canal del chat compartido).
+            if (id == "subgift" && Tag(m, "msg-param-community-gift-id").Length > 0)
+            {
+                GiftAdd(m, it, user);
+                return;
+            }
+            GiftFlushNow();
             // Avisos de otro canal del chat compartido (subs, raids… de ese canal): se enseñan con su
             // texto, pero no cuentan como tuyos (alertas, objetivo, resumen).
-            if (MarkSource(m, it) && id != "announcement")
+            if (fromOther && id != "announcement")
             {
                 string sys = Tag(m, "system-msg");
                 if (sys.Length == 0) return;
@@ -339,8 +351,6 @@ namespace StreamDelay
                     it.kind = "resub";
                     it.text = user + " lleva " + Tag(m, "msg-param-cumulative-months") + " meses suscrito" + tier; break;
                 case "subgift":
-                    // Los regalos de una "lluvia" llegan uno a uno después del aviso general: no se repiten.
-                    if (Tag(m, "msg-param-community-gift-id").Length > 0) return;
                     it.kind = "gift"; it.text = user + " ha regalado una suscripción a " + Tag(m, "msg-param-recipient-display-name"); break;
                 case "submysterygift":
                     it.kind = "giftbomb";
@@ -364,6 +374,67 @@ namespace StreamDelay
                     it.kind = "other"; it.text = sys; break;
             }
             if (!string.IsNullOrEmpty(m.Trailing)) it.parts = Parts(m.Trailing, Tag(m, "emotes"));
+            hub.Emit(it);
+        }
+
+        // ---------- Lluvias de subs: a quién le han tocado ----------
+
+        class GiftGroup
+        {
+            public string Key, Giver;
+            public ChatItem Item;
+            public readonly List<string> Names = new List<string>();
+            public Timer Wait;
+        }
+
+        readonly object giftLock = new object();
+        GiftGroup gift;
+
+        void GiftAdd(Irc m, ChatItem it, string giver)
+        {
+            string key = Tag(m, "source-room-id") + "/" + Tag(m, "msg-param-community-gift-id");
+            string name = Tag(m, "msg-param-recipient-display-name");
+            if (name.Length == 0) name = Tag(m, "msg-param-recipient-user-name");
+            GiftGroup done = null;
+            lock (giftLock)
+            {
+                if (gift != null && gift.Key != key) { done = gift; gift = null; }
+                if (gift == null)
+                {
+                    var g = new GiftGroup { Key = key, Giver = giver, Item = it };
+                    g.Wait = new Timer(delegate { GiftFlush(g); }, null, Timeout.Infinite, Timeout.Infinite);
+                    gift = g;
+                }
+                if (name.Length > 0) gift.Names.Add(name);
+                // Se enseña 3 s después del último regalo (o antes, si llega otro aviso).
+                gift.Wait.Change(3000, Timeout.Infinite);
+            }
+            if (done != null) GiftEmit(done);
+        }
+
+        void GiftFlush(GiftGroup g)
+        {
+            lock (giftLock) { if (gift != g) return; gift = null; }
+            GiftEmit(g);
+        }
+
+        void GiftFlushNow()
+        {
+            GiftGroup g;
+            lock (giftLock) { g = gift; gift = null; }
+            if (g != null) GiftEmit(g);
+        }
+
+        void GiftEmit(GiftGroup g)
+        {
+            try { g.Wait.Dispose(); } catch { }
+            if (g.Names.Count == 0) return;
+            const int Max = 25;
+            string list = string.Join(", ", g.Names.Take(Max).ToArray()) + (g.Names.Count > Max ? " y " + (g.Names.Count - Max) + " más" : "");
+            var it = g.Item;
+            // "other": se ve en el chat, pero no cuenta otra vez (el aviso general ya contó las subs).
+            it.kind = "other";
+            it.text = g.Names.Count == 1 ? g.Giver + " ha regalado una suscripción a " + list : g.Giver + " ha regalado suscripciones a: " + list;
             hub.Emit(it);
         }
 

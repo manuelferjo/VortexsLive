@@ -120,7 +120,20 @@ namespace StreamDelay
 			}
 			int seconds = Http.Int(r, "expires_in", 3600);
 			expires = DateTime.UtcNow.AddSeconds(Math.Max(60, seconds - 60));
+			// Twitch (y Kick) dan una renovación nueva y la anterior deja de valer: se guarda ya, no al
+			// cerrar. Si no, al apagar el PC con el programa abierto (o si se cierra de golpe) la próxima
+			// vez se usaba una renovación vieja y había que volver a conectar.
+			try
+			{
+				TokensChanged();
+			}
+			catch
+			{
+			}
 		}
+
+		// La ventana guarda la configuración cuando cambian los tokens.
+		public Action TokensChanged = delegate { };
 
 		// Token de acceso válido (lo renueva si ha caducado). Si la plataforma ya no acepta la
 		// renovación, cierra la sesión y pide volver a conectar.

@@ -333,6 +333,9 @@ static class VerifyChat
             "@badges=subscriber/6;bits=100;display-name=Visita;emotes=;id=s2;room-id=100;source-room-id=200;user-id=31 :visita!v@v PRIVMSG #canal :Cheer100 hola",
             "@badges=;display-name=SinNombre;emotes=;id=s3;room-id=100;source-room-id=300;user-id=33 :sn!s@s PRIVMSG #canal :canal desconocido",
             "@badges=;display-name=Fan;emotes=;id=s4;login=fan;msg-id=sharedchatnotice;room-id=100;source-room-id=200;source-msg-id=sub;system-msg=Fan\\ssubscribed.;user-id=32 :tmi.twitch.tv USERNOTICE #canal",
+            "@badges=;display-name=Generoso;id=s5a;login=generoso;msg-id=sharedchatnotice;msg-param-community-gift-id=77;msg-param-recipient-display-name=Uno;room-id=100;source-room-id=200;source-msg-id=subgift;system-msg=Generoso\\sgifted;user-id=34 :tmi.twitch.tv USERNOTICE #canal",
+            "@badges=;display-name=Generoso;id=s5b;login=generoso;msg-id=sharedchatnotice;msg-param-community-gift-id=77;msg-param-recipient-display-name=Dos;room-id=100;source-room-id=200;source-msg-id=subgift;system-msg=Generoso\\sgifted;user-id=34 :tmi.twitch.tv USERNOTICE #canal",
+            "@badges=;display-name=Fan2;id=s6;login=fan2;msg-id=sharedchatnotice;room-id=100;source-room-id=200;source-msg-id=sub;system-msg=Fan2\\ssubscribed.;user-id=35 :tmi.twitch.tv USERNOTICE #canal",
         };
         foreach (var l in shared) { Out.AppendLine(" > " + (l.Length > 60 ? l.Substring(0, 60) : l)); Call(tw, "Handle", l, wr); }
 

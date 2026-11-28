@@ -46,6 +46,19 @@ namespace StreamDelay
 		private void BuildTitle(int y0)
 		{
 			plats = new Platform[3] { twitch, youtube, kick };
+			foreach (Platform p in plats)
+			{
+				p.TokensChanged = delegate
+				{
+					try
+					{
+						BeginInvoke((Action)SaveConfig);
+					}
+					catch
+					{
+					}
+				};
+			}
 
 			// Recuadro de arriba: título, categoría y los 4 "chips" con la categoría elegida en cada plataforma.
 			Card titleCard = new Card

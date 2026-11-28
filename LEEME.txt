@@ -32,6 +32,12 @@ Más ligero
   memoria y en el disco, lo que llega de OBS y el retraso de cada
   destino, con una frase de qué pasa y "Copiar" para mandarlo.
 
+Arreglos
+- Twitch, Kick y YouTube ya no se desconectan al volver a abrir el
+  programa si el PC se apagó con él abierto o se cerró de golpe.
+- Lluvias de subs: sale a quién le ha tocado cada suscripción, en una
+  sola línea (también las de otros canales del chat compartido).
+
 Novedades de la 4.30
 - Novedades al actualizar: la primera vez que abres una versión nueva
   sale una ventana corta con lo que ha cambiado (nunca en pleno
