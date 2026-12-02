@@ -1108,6 +1108,13 @@ namespace StreamDelay
 			// TikTok vertical
 			"Imagen vertical (Aitum Vertical)", "Vertical video (Aitum Vertical)",
 			"Configurar Aitum Vertical por mí", "Set up Aitum Vertical for me",
+			"Montar escena vertical (cámara arriba, juego abajo)", "Build vertical scene (camera on top, game below)",
+			"No encuentro tus escenas de OBS. Abre OBS una vez, ciérralo y vuelve a pulsar.", "Can't find your OBS scenes. Open OBS once, close it and press again.",
+			"No encuentro la escena vertical de Aitum. Abre OBS, crea una escena en el panel de Aitum Vertical, cierra OBS y vuelve a pulsar.", "Can't find Aitum's vertical scene. Open OBS, create a scene in the Aitum Vertical panel, close OBS and press again.",
+			"No encuentro ni cámara ni captura de juego en tus escenas de OBS.", "No camera or game capture found in your OBS scenes.",
+			"Listo: en la escena vertical tu cámara va arriba y el juego debajo, hasta la barra inferior de TikTok, para que los comentarios no tapen nada.", "Done: in the vertical scene your camera is on top and the game below, down to TikTok's bottom bar, so comments don't cover anything.",
+			"Abre OBS para verla.", "Open OBS to see it.",
+			"No he podido montar la escena vertical: ", "Couldn't build the vertical scene: ",
 			"Cierra OBS y vuelve a pulsar: OBS guarda su configuración al cerrarse y borraría el cambio.", "Close OBS and press again: OBS saves its settings when it closes and would undo the change.",
 			"No encuentro Aitum Vertical. Instálalo (aitum.tv), abre OBS una vez para que cree el lienzo vertical, ciérralo y vuelve a pulsar.", "Aitum Vertical not found. Install it (aitum.tv), open OBS once so it creates the vertical canvas, close it and press again.",
 			"Aitum Vertical aún no tiene lienzo vertical: abre OBS una vez, ciérralo y vuelve a pulsar.", "Aitum Vertical has no vertical canvas yet: open OBS once, close it and press again.",
