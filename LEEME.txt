@@ -43,6 +43,10 @@ Arreglos
   programa si el PC se apagó con él abierto o se cerró de golpe.
 - Lluvias de subs: sale a quién le ha tocado cada suscripción, en una
   sola línea (también las de otros canales del chat compartido).
+- Follows repetidos: si alguien deja de seguir y vuelve a seguir (pasa
+  mucho en TikTok y Kick), la alerta ya no vuelve a sonar.
+- En el Registro queda cada alerta que suena ("Alerta con sonido: X te
+  sigue (TikTok)"), para saber de dónde viene cada aviso.
 
 Novedades de la 4.30
 - Novedades al actualizar: la primera vez que abres una versión nueva

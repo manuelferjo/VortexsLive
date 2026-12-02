@@ -180,6 +180,21 @@ namespace StreamDelay
 
 		// ---------- Cada mensaje o evento del chat (hilo del chat) ----------
 
+		// Tipo de evento → apartado de alertas (como GROUP en widgets.html).
+		private static string AlertGroup(string kind)
+		{
+			switch (kind)
+			{
+				case "follow": return "follow";
+				case "sub": case "resub": case "gift": case "giftbomb": case "giftmember": case "member": return "sub";
+				case "raid": return "raid";
+				case "bits": return "bits";
+				case "reward": return "reward";
+				case "tip": case "superchat": case "sticker": case "kicks": case "tiktokgift": return "tip";
+				default: return null;
+			}
+		}
+
 		private void WidgetsOnItem(ChatItem it)
 		{
 			if (it == null)
@@ -191,6 +206,14 @@ namespace StreamDelay
 				if (it.t == "ev")
 				{
 					GoalCount(it);
+					// En el Registro queda qué alerta ha saltado (y si suena), para saber de dónde viene cada sonido.
+					string g = AlertGroup(it.kind);
+					int gi = (g == null) ? -1 : Array.IndexOf(AlertKinds, g);
+					if (gi >= 0 && alertOn[gi])
+					{
+						string plat = (it.p == "twitch") ? "Twitch" : (it.p == "kick") ? "Kick" : (it.p == "youtube") ? "YouTube" : (it.p == "tiktok") ? "TikTok" : it.p;
+						LogLater((alertSound ? "🔔 Alerta con sonido: " : "Alerta: ") + (it.text ?? it.user) + " (" + plat + ")");
+					}
 				}
 				else if (it.t == "msg")
 				{

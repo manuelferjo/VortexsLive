@@ -111,7 +111,29 @@ namespace StreamDelay
             return s.TrimStart('@', '#').Trim().ToLowerInvariant();
         }
 
-        internal void Emit(ChatItem it) { try { Item(it); } catch { } }
+        // Follows repetidos: TikTok y Kick mandan otra vez el follow si alguien deja de seguir y vuelve a seguir
+        // (o al recargar). Cada persona cuenta (y suena) una sola vez por plataforma cada 12 horas.
+        readonly Dictionary<string, DateTime> followSeen = new Dictionary<string, DateTime>();
+
+        internal void Emit(ChatItem it)
+        {
+            try
+            {
+                if (it != null && it.t == "ev" && it.kind == "follow" && !string.IsNullOrEmpty(it.user))
+                {
+                    string k = it.p + "/" + it.user.ToLowerInvariant();
+                    lock (followSeen)
+                    {
+                        DateTime last;
+                        if (followSeen.TryGetValue(k, out last) && (DateTime.UtcNow - last).TotalHours < 12) return;
+                        followSeen[k] = DateTime.UtcNow;
+                        if (followSeen.Count > 5000) followSeen.Clear();
+                    }
+                }
+                Item(it);
+            }
+            catch { }
+        }
 
         internal void SetState(string p, string s)
         {
