@@ -1,7 +1,14 @@
-VORTEXS LIVE 4.31 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.32 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.32 (escena vertical con un clic)
+- Ajustes → Destinos → TikTok → Editar → "Montar escena vertical (cámara
+  arriba, juego abajo)": con OBS cerrado, pone en la escena de Aitum tu
+  cámara arriba y el juego debajo hasta la barra inferior de TikTok, para
+  que los comentarios no tapen nada. Usa la cámara y el juego de tus
+  escenas normales y sirve con cualquier resolución.
 
 Novedades de la 4.31 (resumen del directo)
 - Media de espectadores (total y de cada plataforma), además del pico.
