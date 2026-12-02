@@ -377,9 +377,9 @@ namespace StreamDelay
 		// Ventana "Destino": servidor y clave de transmisión.
 		private void EditDestination(Destination d)
 		{
-			// TikTok tiene además la opción de imagen vertical (60 px más de ventana).
+			// TikTok tiene además la opción de imagen vertical y el botón que configura Aitum Vertical.
 			bool isTikTok = d == dTikTok;
-			float extra = isTikTok ? 60f : 0f;
+			float extra = isTikTok ? 104f : 0f;
 			Form f = DarkForm("Destino: " + d.Name, 440, 392 + (int)extra);
 			string note = (d.IsTwitch ? "Con la Transmisión mejorada de OBS (servicio Twitch con servidor personalizado) la clave la pone OBS y puedes dejarla vacía." : ((d.Id == "kick") ? "Copia el \"Stream URL\" y la \"Stream Key\" de tu panel de Kick (Settings → Stream URL & Key)." : ((d.Id == "youtube") ? "Copia la clave de YouTube Studio → Emitir en directo → Configuración de la emisión." : ((d.Id == "tiktok") ? "Si tu cuenta de TikTok tiene clave de emisión, está en TikTok LIVE Producer (en la web): copia el \"Server URL\" y la \"Stream Key\". TikTok suele dar una clave nueva en cada directo." : "Cualquier plataforma que admita RTMP: copia su URL de servidor y su clave."))));
 			Card card = new Card
@@ -437,6 +437,23 @@ namespace StreamDelay
 					Checked = tiktokVertical
 				};
 				Place(card, tVertical, 18f, 288f, 364f, 44f);
+				VButton aitum = new VButton
+				{
+					Kind = ButtonKind.Ghost,
+					Text = "Configurar Aitum Vertical por mí",
+					FontSize = 9f
+				};
+				Place(card, aitum, 20f, 340f, 360f, 38f);
+				aitum.Click += delegate
+				{
+					bool ok;
+					string msg = ConfigureAitum(out ok);
+					if (ok)
+					{
+						tVertical.Checked = true;
+					}
+					I18n.Show(f, msg, "Aitum Vertical");
+				};
 			}
 			VButton cancel = new VButton
 			{

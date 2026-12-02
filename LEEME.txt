@@ -32,6 +32,12 @@ Más ligero
   memoria y en el disco, lo que llega de OBS y el retraso de cada
   destino, con una frase de qué pasa y "Copiar" para mandarlo.
 
+TikTok en vertical con un clic
+- Ajustes → Destinos → TikTok → Editar → "Configurar Aitum Vertical por
+  mí": con OBS cerrado, deja Aitum Vertical mandando la imagen vertical a
+  Vortexs Live (con el mismo delay) y apaga sus salidas directas para que
+  no salga dos veces. Guarda una copia de su configuración.
+
 Arreglos
 - Twitch, Kick y YouTube ya no se desconectan al volver a abrir el
   programa si el PC se apagó con él abierto o se cerró de golpe.
