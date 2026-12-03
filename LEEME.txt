@@ -1,7 +1,11 @@
-VORTEXS LIVE 4.32 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.33 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.33
+- Imagen del resumen: tu foto de perfil de Twitch sale más grande y con
+  sus colores de verdad (antes, con fondo transparente, se veía lavada).
 
 Novedades de la 4.32 (escena vertical con un clic)
 - Ajustes → Destinos → TikTok → Editar → "Montar escena vertical (cámara

@@ -745,7 +745,7 @@ namespace StreamDelay
 			{
 				try
 				{
-					string body = "{\"query\":\"query{user(login:\\\"" + channel + "\\\"){profileImageURL(width:300)}}\"}";
+					string body = "{\"query\":\"query{user(login:\\\"" + channel + "\\\"){profileImageURL(width:600)}}\"}";
 					var h = new Dictionary<string, string> { { "Client-Id", "kimne78kx3ncx6brgo4mv6wki5h1ko" } };
 					string url = J.S(Web.PostJson("https://gql.twitch.tv/gql", body, h, null), "data", "user", "profileImageURL");
 					if (url.Length == 0) return;

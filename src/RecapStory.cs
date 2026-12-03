@@ -235,13 +235,19 @@ namespace StreamDelay
 				FontFamily body = Body();
 				if (d.Avatar != null)
 				{
-					// Foto de perfil redonda con un aro de los dos colores.
-					RectangleF ring = new RectangleF(W / 2f - 86f, 244f, 172f, 172f);
+					// Foto de perfil redonda y grande: sombra detrás, aro de los dos colores y una franja oscura entre
+					// el aro y la foto (si el logo tiene los mismos colores que el aro, así no se confunden).
+					Glow(g, W / 2f, 307f, 175f, Color.FromArgb(170, 0, 0, 0));
+					RectangleF ring = new RectangleF(W / 2f - 110f, 197f, 220f, 220f);
 					using (LinearGradientBrush rb = new LinearGradientBrush(ring, violet, yellow, LinearGradientMode.ForwardDiagonal))
 					{
 						g.FillEllipse(rb, ring);
 					}
-					RectangleF pic = new RectangleF(W / 2f - 78f, 252f, 156f, 156f);
+					using (SolidBrush gapB = new SolidBrush(pal.Bg))
+					{
+						g.FillEllipse(gapB, new RectangleF(W / 2f - 104f, 203f, 208f, 208f));
+					}
+					RectangleF pic = new RectangleF(W / 2f - 99f, 208f, 198f, 198f);
 					using (GraphicsPath cp = new GraphicsPath())
 					{
 						cp.AddEllipse(pic);

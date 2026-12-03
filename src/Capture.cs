@@ -123,6 +123,30 @@ namespace StreamDelay
 						outImg.Save(Path.Combine(dir, "resumen-colores.png"), ImageFormat.Png);
 					}
 				}
+				// Y con un logo de fondo transparente en los mismos colores que el aro (amarillo y lila), el caso más difícil.
+				using (Bitmap swirl = new Bitmap(600, 600))
+				{
+					using (Graphics g = Graphics.FromImage(swirl))
+					{
+						g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+						// Fondo transparente, como muchos logos.
+						g.Clear(Color.Transparent);
+						for (int k = 0; k < 6; k++)
+						{
+							using (Pen p = new Pen((k % 2 == 0) ? Color.FromArgb(237, 225, 3) : Color.FromArgb(192, 154, 253), 30f))
+							{
+								g.DrawArc(p, 80 + k * 30, 80 + k * 30, 440 - k * 60, 440 - k * 60, k * 60, 200);
+							}
+						}
+					}
+					RecapStory.Data dl = RecapData(demo, demo.Avg("total"), 2410);
+					dl.Avatar = swirl;
+					dl.Colors = RecapStory.FromImage(swirl);
+					using (Bitmap outImg = RecapStory.Make(dl, null))
+					{
+						outImg.Save(Path.Combine(dir, "resumen-logo.png"), ImageFormat.Png);
+					}
+				}
 				File.WriteAllText(Path.Combine(dir, "resumen-demo.html"), SummaryHtml(demo, new string[9] { "", "", "2100", "120", "30", "", "", "", "1100" }, false, demoPng, true), new System.Text.UTF8Encoding(false));
 			}
 			catch (Exception ex)
