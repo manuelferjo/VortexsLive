@@ -123,19 +123,17 @@ namespace StreamDelay
 						outImg.Save(Path.Combine(dir, "resumen-colores.png"), ImageFormat.Png);
 					}
 				}
-				// Y con un logo de los mismos colores que el aro (amarillo y lila claros), el caso más difícil.
+				// Y con un logo de fondo transparente en los mismos colores que el aro (amarillo y lila), el caso más difícil.
 				using (Bitmap swirl = new Bitmap(600, 600))
 				{
 					using (Graphics g = Graphics.FromImage(swirl))
 					{
 						g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-						using (System.Drawing.Drawing2D.LinearGradientBrush lg = new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0, 0, 600, 600), Color.FromArgb(235, 225, 90), Color.FromArgb(200, 160, 250), 45f))
-						{
-							g.FillRectangle(lg, 0, 0, 600, 600);
-						}
+						// Fondo transparente, como muchos logos.
+						g.Clear(Color.Transparent);
 						for (int k = 0; k < 6; k++)
 						{
-							using (Pen p = new Pen(Color.FromArgb(150, 255, 255, 255), 26f))
+							using (Pen p = new Pen((k % 2 == 0) ? Color.FromArgb(237, 225, 3) : Color.FromArgb(192, 154, 253), 30f))
 							{
 								g.DrawArc(p, 80 + k * 30, 80 + k * 30, 440 - k * 60, 440 - k * 60, k * 60, 200);
 							}
