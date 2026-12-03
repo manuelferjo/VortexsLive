@@ -697,7 +697,10 @@ namespace StreamDelay
 		{
 			CultureInfo ci = I18n.English ? CultureInfo.GetCultureInfo("en-GB") : CultureInfo.GetCultureInfo("es-ES");
 			ChatHub h = chatHub;
+			// El canal de cada usuario: el de Twitch del chat conjunto o, si solo usa Kick, el de Kick.
 			string channel = (h != null) ? (h.TwitchChannel ?? "").Trim().TrimStart('@') : "";
+			string kick = (h != null) ? (h.KickChannel ?? "").Trim().TrimStart('@') : "";
+			string link = channel.Length > 0 ? "twitch.tv/" + channel : (kick.Length > 0 ? "kick.com/" + kick : "");
 			RecapStory.Data d = new RecapStory.Data
 			{
 				Title = I18n.Tr("RESUMEN DEL DIRECTO"),
@@ -705,7 +708,7 @@ namespace StreamDelay
 				Duration = Dur(s.End - s.Start),
 				Games = string.Join(" · ", s.Games.OrderByDescending(g => g.Secs).Take(3).Select(g => g.Name).ToArray()),
 				Thanks = I18n.Tr("¡Gracias por estar!"),
-				Channel = channel.Length > 0 ? "twitch.tv/" + channel : ""
+				Channel = link
 			};
 			d.Stats[0] = new string[2] { "+" + Num(s.Follows), I18n.Tr("seguidores nuevos") };
 			d.Stats[1] = new string[2] { avg >= 0 ? Num(avg) : "—", I18n.Tr("media de espectadores") };
@@ -720,16 +723,21 @@ namespace StreamDelay
 
 		private string recapAvatarFor = "";
 
+		// "canal" de Twitch o "kick:canal" si el usuario solo tiene Kick en el chat conjunto.
 		private string RecapChannel()
 		{
 			ChatHub h = chatHub;
-			return (h != null) ? (h.TwitchChannel ?? "").Trim().TrimStart('@').ToLowerInvariant() : "";
+			if (h == null) return "";
+			string tw = (h.TwitchChannel ?? "").Trim().TrimStart('@').ToLowerInvariant();
+			if (tw.Length > 0) return tw;
+			string kk = (h.KickChannel ?? "").Trim().TrimStart('@').ToLowerInvariant();
+			return kk.Length > 0 ? "kick:" + kk : "";
 		}
 
 		// Copia guardada (por si al terminar el directo no hay internet).
 		private static string AvatarCache(string channel)
 		{
-			return Path.Combine(SummaryDir, "perfil-" + channel + ".png");
+			return Path.Combine(SummaryDir, "perfil-" + channel.Replace(':', '-') + ".png");
 		}
 
 		// Al empezar el directo se baja en segundo plano la foto de perfil del canal de Twitch del chat.
@@ -745,9 +753,17 @@ namespace StreamDelay
 			{
 				try
 				{
-					string body = "{\"query\":\"query{user(login:\\\"" + channel + "\\\"){profileImageURL(width:600)}}\"}";
-					var h = new Dictionary<string, string> { { "Client-Id", "kimne78kx3ncx6brgo4mv6wki5h1ko" } };
-					string url = J.S(Web.PostJson("https://gql.twitch.tv/gql", body, h, null), "data", "user", "profileImageURL");
+					string url;
+					if (channel.StartsWith("kick:"))
+					{
+						url = J.S(Web.GetJson("https://kick.com/api/v2/channels/" + Uri.EscapeDataString(channel.Substring(5))), "user", "profile_pic");
+					}
+					else
+					{
+						string body = "{\"query\":\"query{user(login:\\\"" + channel + "\\\"){profileImageURL(width:600)}}\"}";
+						var h = new Dictionary<string, string> { { "Client-Id", "kimne78kx3ncx6brgo4mv6wki5h1ko" } };
+						url = J.S(Web.PostJson("https://gql.twitch.tv/gql", body, h, null), "data", "user", "profileImageURL");
+					}
 					if (url.Length == 0) return;
 					System.Net.HttpWebRequest req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(url);
 					req.UserAgent = "VortexsLive";
@@ -776,7 +792,7 @@ namespace StreamDelay
 				}
 				catch (Exception ex)
 				{
-					LogLater("Resumen: no se pudo bajar la foto de perfil de Twitch (" + ex.Message + "). La imagen usará los colores de Vortexs.");
+					LogLater("Resumen: no se pudo bajar la foto de perfil (" + ex.Message + "). La imagen usará los colores de Vortexs.");
 				}
 			});
 		}
