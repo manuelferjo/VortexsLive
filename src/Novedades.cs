@@ -12,8 +12,9 @@ namespace StreamDelay
 	internal partial class MainForm
 	{
 		// Versión → cambios (de la más nueva a la más vieja).
-		private static readonly string[][] ReleaseNews = new string[7][]
+		private static readonly string[][] ReleaseNews = new string[8][]
 		{
+			new string[2] { "4.33", "• Imagen del resumen: tu logo de Twitch sale más grande y con sus colores de verdad (antes, si tenía fondo transparente, se veía lavado)." },
 			new string[2] { "4.32", "• Escena vertical con un clic: Ajustes → Destinos → TikTok → «Montar escena vertical». Pone tu cámara arriba y el juego debajo, sin que los comentarios de TikTok tapen nada." },
 			new string[2] { "4.31", "• Resumen del directo: media de espectadores, juegos del día, gráfica e imagen para historias con los colores de tu canal (te llega por Telegram).\n• Más ligero: el delay largo se guarda en el disco y no en la memoria, y los clips solo guardan la calidad principal.\n• En directo va con prioridad alta en Windows, y hay un panel de rendimiento en Ajustes → Registro.\n• Los overlays de OBS cambian al momento.\n• TikTok en vertical con un clic: Ajustes → Destinos → TikTok → «Configurar Aitum Vertical por mí».\n• Arreglado: Twitch ya no se desconecta al volver a abrir, y en las lluvias de subs sale a quién le ha tocado." },
 			new string[2] { "4.30", "• Al abrir una versión nueva te contamos aquí, en pocas líneas, qué ha cambiado.\n• Anuncio: lee bien el título de tu directo aunque no tengas Twitch conectado.\n• Prueba sin publicar: la captura es solo del primer post (el del título)." },
