@@ -6,6 +6,8 @@ Abre GUIA.html (doble clic) para ver la guía completa.
 Novedades de la 4.33
 - Imagen del resumen: tu foto de perfil de Twitch sale más grande y con
   sus colores de verdad (antes, con fondo transparente, se veía lavada).
+- La foto, los colores y el enlace salen del canal de cada streamer; si
+  solo usa Kick, se usan su foto y su enlace de Kick.
 
 Novedades de la 4.32 (escena vertical con un clic)
 - Ajustes → Destinos → TikTok → Editar → "Montar escena vertical (cámara
