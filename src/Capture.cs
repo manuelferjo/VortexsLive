@@ -123,6 +123,32 @@ namespace StreamDelay
 						outImg.Save(Path.Combine(dir, "resumen-colores.png"), ImageFormat.Png);
 					}
 				}
+				// Y con un logo de los mismos colores que el aro (amarillo y lila claros), el caso más difícil.
+				using (Bitmap swirl = new Bitmap(600, 600))
+				{
+					using (Graphics g = Graphics.FromImage(swirl))
+					{
+						g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+						using (System.Drawing.Drawing2D.LinearGradientBrush lg = new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0, 0, 600, 600), Color.FromArgb(235, 225, 90), Color.FromArgb(200, 160, 250), 45f))
+						{
+							g.FillRectangle(lg, 0, 0, 600, 600);
+						}
+						for (int k = 0; k < 6; k++)
+						{
+							using (Pen p = new Pen(Color.FromArgb(150, 255, 255, 255), 26f))
+							{
+								g.DrawArc(p, 80 + k * 30, 80 + k * 30, 440 - k * 60, 440 - k * 60, k * 60, 200);
+							}
+						}
+					}
+					RecapStory.Data dl = RecapData(demo, demo.Avg("total"), 2410);
+					dl.Avatar = swirl;
+					dl.Colors = RecapStory.FromImage(swirl);
+					using (Bitmap outImg = RecapStory.Make(dl, null))
+					{
+						outImg.Save(Path.Combine(dir, "resumen-logo.png"), ImageFormat.Png);
+					}
+				}
 				File.WriteAllText(Path.Combine(dir, "resumen-demo.html"), SummaryHtml(demo, new string[9] { "", "", "2100", "120", "30", "", "", "", "1100" }, false, demoPng, true), new System.Text.UTF8Encoding(false));
 			}
 			catch (Exception ex)
