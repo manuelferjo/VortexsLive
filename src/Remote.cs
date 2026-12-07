@@ -211,6 +211,10 @@ namespace StreamDelay
 
 		private bool hlSound = true;
 
+		// Botón del altavoz de la cabecera: silencia todos los sonidos del programa (el pitido de los
+		// problemas y el ruido de las ventanas de aviso de Windows). Los overlays de OBS no cambian.
+		private bool soundsOff;
+
 		private bool hlFlash = true;
 
 		private bool hlSlow = true;
@@ -253,7 +257,7 @@ namespace StreamDelay
 				return;
 			}
 			alertSeq++;
-			if (hlSound && DateTime.UtcNow - lastBeep > TimeSpan.FromSeconds(4.0))
+			if (hlSound && !soundsOff && DateTime.UtcNow - lastBeep > TimeSpan.FromSeconds(4.0))
 			{
 				lastBeep = DateTime.UtcNow;
 				Beep();
@@ -1093,6 +1097,11 @@ namespace StreamDelay
 					}
 				}
 			}
+			if (raw.TryGetValue("sonidos", out v))
+			{
+				soundsOff = v == "0";
+				I18n.Quiet = soundsOff;
+			}
 			if (raw.TryGetValue("hl_sound", out v))
 			{
 				hlSound = v != "0";
@@ -1125,6 +1134,7 @@ namespace StreamDelay
 				sb.Append(presetName[i].Replace("|", " ").Replace(":", " ")).Append(':').Append(presetSec[i]);
 			}
 			lines.Add("presets=" + sb);
+			lines.Add("sonidos=" + (soundsOff ? "0" : "1"));
 			lines.Add("hl_sound=" + (hlSound ? "1" : "0"));
 			lines.Add("hl_flash=" + (hlFlash ? "1" : "0"));
 			lines.Add("hl_slow=" + (hlSlow ? "1" : "0"));

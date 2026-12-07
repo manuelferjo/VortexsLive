@@ -163,9 +163,13 @@ namespace StreamDelay
 			return MessageBox.Show(owner, Tr(text), Tr(caption), buttons);
 		}
 
+		// Con los sonidos silenciados (botón del altavoz), las ventanas de aviso salen sin icono, que es lo que
+		// hace sonar a Windows.
+		public static bool Quiet;
+
 		public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
 		{
-			return MessageBox.Show(owner, Tr(text), Tr(caption), buttons, icon);
+			return MessageBox.Show(owner, Tr(text), Tr(caption), buttons, Quiet ? MessageBoxIcon.None : icon);
 		}
 
 		// ---------- Frases con datos dentro (expresiones regulares) ----------
@@ -1108,6 +1112,9 @@ namespace StreamDelay
 			// TikTok vertical
 			"Imagen vertical (Aitum Vertical)", "Vertical video (Aitum Vertical)",
 			"Configurar Aitum Vertical por mí", "Set up Aitum Vertical for me",
+			"Silenciar los sonidos del programa", "Mute the app's sounds",
+			"Sonidos del programa silenciados (pulsa para activarlos)", "App sounds muted (click to turn them on)",
+			"Sonidos del programa silenciados", "App sounds muted", "Sonidos del programa activados", "App sounds on",
 			"Montar escena vertical (cámara arriba, juego abajo)", "Build vertical scene (camera on top, game below)",
 			"No encuentro tus escenas de OBS. Abre OBS una vez, ciérralo y vuelve a pulsar.", "Can't find your OBS scenes. Open OBS once, close it and press again.",
 			"No encuentro la escena vertical de Aitum. Abre OBS, crea una escena en el panel de Aitum Vertical, cierra OBS y vuelve a pulsar.", "Can't find Aitum's vertical scene. Open OBS, create a scene in the Aitum Vertical panel, close OBS and press again.",

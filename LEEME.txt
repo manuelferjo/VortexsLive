@@ -1,7 +1,12 @@
-VORTEXS LIVE 4.33 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.34 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.34
+- Botón del altavoz arriba (junto a "English" y "?"): silencia todos
+  los sonidos del programa (el pitido cuando algo falla y el sonido de
+  las ventanas de aviso). Los avisos se siguen viendo.
 
 Novedades de la 4.33
 - Imagen del resumen: tu foto de perfil de Twitch sale más grande y con

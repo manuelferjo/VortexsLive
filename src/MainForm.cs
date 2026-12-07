@@ -131,7 +131,7 @@ namespace StreamDelay
 
 		// ---------- Constantes ----------
 
-		private const string Version = "4.33";
+		private const string Version = "4.34";
 
 		private const string TikTokName = "TikTok";
 
@@ -486,6 +486,39 @@ namespace StreamDelay
 			helpBtn.Click += delegate
 			{
 				ToggleKeysSheet();
+			};
+			// Altavoz: silenciar o activar los sonidos del programa.
+			PaintBox soundBtn = null;
+			soundBtn = Box(header, 304f, 14f, 26f, 22f, delegate(Graphics g, Rectangle r)
+			{
+				Theme.Quality(g);
+				float isz = S(16f);
+				RectangleF ir = new RectangleF((r.Width - isz) / 2f, (r.Height - isz) / 2f, isz, isz);
+				Color c = soundsOff ? Theme.Dim : Theme.Violet;
+				Icons.Draw(g, "sound", ir, c);
+				if (soundsOff)
+				{
+					using (Pen p = new Pen(Theme.Red, S(1.8f)))
+					{
+						g.DrawLine(p, ir.Left + S(1f), ir.Top + S(2f), ir.Right - S(1f), ir.Bottom - S(2f));
+					}
+				}
+			});
+			soundBtn.Cursor = Cursors.Hand;
+			Action soundTip = delegate
+			{
+				tip.SetToolTip(soundBtn, I18n.Tr(soundsOff ? "Sonidos del programa silenciados (pulsa para activarlos)" : "Silenciar los sonidos del programa"));
+			};
+			soundTip();
+			soundBtn.Click += delegate
+			{
+				soundsOff = !soundsOff;
+				I18n.Quiet = soundsOff;
+				SaveConfig();
+				soundBtn.Invalidate();
+				soundTip();
+				Toast(soundsOff ? "Sonidos del programa silenciados" : "Sonidos del programa activados", "info");
+				AppendLog(soundsOff ? "Sonidos del programa silenciados: ni pitidos de aviso ni sonidos de las ventanas de Windows. Los avisos se siguen viendo." : "Sonidos del programa activados.");
 			};
 			langBtn.Click += delegate
 			{
