@@ -54,20 +54,22 @@ namespace StreamDelay
 				return;
 			}
 			ApplyDelay(s);
+			// El delay no se enciende solo: si está apagado, solo se elige el tiempo y se activa con el interruptor.
 			if (!engine.Enabled)
 			{
-				SetEnabled(true);
+				Toast(I18n.Tr("Delay de ") + PresetLabel(i) + I18n.Tr(" elegido. Actívalo con el interruptor para aplicarlo."), "info");
 			}
 		}
 
 		private bool PresetActive(int i)
 		{
 			int s = presetSec[i];
+			// Se marca el tiempo elegido aunque el delay esté apagado (así ves qué se aplicará al activarlo).
 			if (s <= 0)
 			{
-				return !engine.Enabled || engine.TargetMs == 0;
+				return engine.TargetMs == 0;
 			}
-			return engine.Enabled && engine.TargetMs / 1000 == s;
+			return engine.TargetMs / 1000 == s;
 		}
 
 		private void RefreshPresetButtons()
@@ -211,6 +213,10 @@ namespace StreamDelay
 
 		private bool hlSound = true;
 
+		// Botón del altavoz de la cabecera: silencia todos los sonidos del programa (el pitido de los
+		// problemas y el ruido de las ventanas de aviso de Windows). Los overlays de OBS no cambian.
+		private bool soundsOff;
+
 		private bool hlFlash = true;
 
 		private bool hlSlow = true;
@@ -253,7 +259,7 @@ namespace StreamDelay
 				return;
 			}
 			alertSeq++;
-			if (hlSound && DateTime.UtcNow - lastBeep > TimeSpan.FromSeconds(4.0))
+			if (hlSound && !soundsOff && DateTime.UtcNow - lastBeep > TimeSpan.FromSeconds(4.0))
 			{
 				lastBeep = DateTime.UtcNow;
 				Beep();
@@ -1093,6 +1099,11 @@ namespace StreamDelay
 					}
 				}
 			}
+			if (raw.TryGetValue("sonidos", out v))
+			{
+				soundsOff = v == "0";
+				I18n.Quiet = soundsOff;
+			}
 			if (raw.TryGetValue("hl_sound", out v))
 			{
 				hlSound = v != "0";
@@ -1125,6 +1136,7 @@ namespace StreamDelay
 				sb.Append(presetName[i].Replace("|", " ").Replace(":", " ")).Append(':').Append(presetSec[i]);
 			}
 			lines.Add("presets=" + sb);
+			lines.Add("sonidos=" + (soundsOff ? "0" : "1"));
 			lines.Add("hl_sound=" + (hlSound ? "1" : "0"));
 			lines.Add("hl_flash=" + (hlFlash ? "1" : "0"));
 			lines.Add("hl_slow=" + (hlSlow ? "1" : "0"));
