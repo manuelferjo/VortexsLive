@@ -54,20 +54,22 @@ namespace StreamDelay
 				return;
 			}
 			ApplyDelay(s);
+			// El delay no se enciende solo: si está apagado, solo se elige el tiempo y se activa con el interruptor.
 			if (!engine.Enabled)
 			{
-				SetEnabled(true);
+				Toast(I18n.Tr("Delay de ") + PresetLabel(i) + I18n.Tr(" elegido. Actívalo con el interruptor para aplicarlo."), "info");
 			}
 		}
 
 		private bool PresetActive(int i)
 		{
 			int s = presetSec[i];
+			// Se marca el tiempo elegido aunque el delay esté apagado (así ves qué se aplicará al activarlo).
 			if (s <= 0)
 			{
-				return !engine.Enabled || engine.TargetMs == 0;
+				return engine.TargetMs == 0;
 			}
-			return engine.Enabled && engine.TargetMs / 1000 == s;
+			return engine.TargetMs / 1000 == s;
 		}
 
 		private void RefreshPresetButtons()

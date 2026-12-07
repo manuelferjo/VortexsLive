@@ -1113,6 +1113,7 @@ namespace StreamDelay
 			"Imagen vertical (Aitum Vertical)", "Vertical video (Aitum Vertical)",
 			"Configurar Aitum Vertical por mí", "Set up Aitum Vertical for me",
 			"Silenciar los sonidos del programa", "Mute the app's sounds",
+			"Delay de ", "Delay of ", " elegido. Actívalo con el interruptor para aplicarlo.", " chosen. Turn it on with the switch to apply it.",
 			"Sonidos del programa silenciados (pulsa para activarlos)", "App sounds muted (click to turn them on)",
 			"Sonidos del programa silenciados", "App sounds muted", "Sonidos del programa activados", "App sounds on",
 			"Montar escena vertical (cámara arriba, juego abajo)", "Build vertical scene (camera on top, game below)",

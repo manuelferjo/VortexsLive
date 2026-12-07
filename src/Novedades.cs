@@ -14,7 +14,7 @@ namespace StreamDelay
 		// Versión → cambios (de la más nueva a la más vieja).
 		private static readonly string[][] ReleaseNews = new string[9][]
 		{
-			new string[2] { "4.34", "• Botón del altavoz arriba (junto a «English» y «?»): silencia todos los sonidos del programa, como el pitido cuando algo falla. Los avisos se siguen viendo." },
+			new string[2] { "4.34", "• Botón del altavoz arriba (junto a «English» y «?»): silencia todos los sonidos del programa, como el pitido cuando algo falla. Los avisos se siguen viendo.\n• Los botones de tiempo (30 s, 1 min…) ya no encienden el delay solos: eligen el tiempo y lo activas con el interruptor." },
 			new string[2] { "4.33", "• Imagen del resumen: tu logo de Twitch sale más grande y con sus colores de verdad (antes, si tenía fondo transparente, se veía lavado)." },
 			new string[2] { "4.32", "• Escena vertical con un clic: Ajustes → Destinos → TikTok → «Montar escena vertical». Pone tu cámara arriba y el juego debajo, sin que los comentarios de TikTok tapen nada." },
 			new string[2] { "4.31", "• Resumen del directo: media de espectadores, juegos del día, gráfica e imagen para historias con los colores de tu canal (te llega por Telegram).\n• Más ligero: el delay largo se guarda en el disco y no en la memoria, y los clips solo guardan la calidad principal.\n• En directo va con prioridad alta en Windows, y hay un panel de rendimiento en Ajustes → Registro.\n• Los overlays de OBS cambian al momento.\n• TikTok en vertical con un clic: Ajustes → Destinos → TikTok → «Configurar Aitum Vertical por mí».\n• Arreglado: Twitch ya no se desconecta al volver a abrir, y en las lluvias de subs sale a quién le ha tocado." },
