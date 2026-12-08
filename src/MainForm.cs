@@ -131,7 +131,7 @@ namespace StreamDelay
 
 		// ---------- Constantes ----------
 
-		private const string Version = "4.35";
+		private const string Version = "4.36";
 
 		private const string TikTokName = "TikTok";
 
@@ -419,6 +419,80 @@ namespace StreamDelay
 			{
 				return false;
 			}
+		}
+
+		// Escribe VortexsLive.ini sin dejarlo nunca a medias: primero en un .tmp y luego lo cambia por
+		// el bueno (el anterior queda como .bak). Antes se escribía encima: si Windows cerraba el
+		// programa de golpe al apagar el PC justo mientras guardaba, el archivo quedaba cortado y al
+		// volver a abrir faltaban las cuentas conectadas.
+		private void WriteConfigSafely(string[] lines)
+		{
+			string tmp = configPath + ".tmp";
+			string bak = configPath + ".bak";
+			File.WriteAllLines(tmp, lines);
+			if (File.Exists(configPath))
+			{
+				try
+				{
+					File.Replace(tmp, configPath, bak, true);
+					return;
+				}
+				catch (IOException)
+				{
+				}
+				catch (UnauthorizedAccessException)
+				{
+				}
+				catch (PlatformNotSupportedException)
+				{
+				}
+				File.Copy(configPath, bak, true);
+				File.Copy(tmp, configPath, true);
+				File.Delete(tmp);
+			}
+			else
+			{
+				File.Move(tmp, configPath);
+			}
+		}
+
+		// Un VortexsLive.ini vacío o cortado (un apagado a mitad de guardar con versiones anteriores):
+		// se usa la copia .bak o el .tmp si están bien.
+		private string PickReadableConfig(string path)
+		{
+			string[] candidates = new string[3] { path, path + ".bak", path + ".tmp" };
+			foreach (string c in candidates)
+			{
+				try
+				{
+					if (File.Exists(c) && LooksComplete(c))
+					{
+						return c;
+					}
+				}
+				catch
+				{
+				}
+			}
+			return path;
+		}
+
+		// Completo = tiene ajustes y llega a la parte de las cuentas (si se cortó antes, faltan).
+		private static bool LooksComplete(string file)
+		{
+			string[] all = File.ReadAllLines(file);
+			if (all.Length < 5)
+			{
+				return false;
+			}
+			foreach (string l in all)
+			{
+				if (l.StartsWith("twitch_token="))
+				{
+					return true;
+				}
+			}
+			return false;
 		}
 
 		// Valor guardado ahora mismo en VortexsLive.ini ("" si no está).
@@ -1382,7 +1456,13 @@ namespace StreamDelay
 
 		protected override void OnFormClosing(FormClosingEventArgs e)
 		{
-			if (engine.OutputActive && I18n.Show(this, "Se está transmitiendo. Cerrar corta la transmisión. ¿Seguir?", "Cerrar", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) != DialogResult.Yes)
+			// Al apagar o reiniciar Windows no se pregunta nada (Windows mataría el programa sin dejarle
+			// guardar): se guarda lo primero.
+			if (e.CloseReason == CloseReason.WindowsShutDown)
+			{
+				SaveConfig();
+			}
+			else if (engine.OutputActive && I18n.Show(this, "Se está transmitiendo. Cerrar corta la transmisión. ¿Seguir?", "Cerrar", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) != DialogResult.Yes)
 			{
 				e.Cancel = true;
 				return;
@@ -1417,7 +1497,7 @@ namespace StreamDelay
 			Dictionary<string, string> raw = new Dictionary<string, string>();
 			// Antes se llamaba StreamDelay: si aún no hay VortexsLive.ini, se leen los ajustes de StreamDelay.ini
 			// (se guardan ya en el nuevo; el viejo se deja como está).
-			string readPath = File.Exists(configPath) ? configPath : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "StreamDelay.ini");
+			string readPath = File.Exists(configPath) || File.Exists(configPath + ".bak") ? PickReadableConfig(configPath) : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "StreamDelay.ini");
 			// Sin configuración = primera vez en este PC: sale el asistente. Quien ya lo usaba no lo ve.
 			firstRun = !File.Exists(readPath);
 			wizardDone = !firstRun;
@@ -1522,7 +1602,7 @@ namespace StreamDelay
 				SaveLicenseConfig(lines);
 				SaveXpConfig(lines);
 				SaveNewsConfig(lines);
-				File.WriteAllLines(configPath, lines.ToArray());
+				WriteConfigSafely(lines.ToArray());
 			}
 			catch (Exception ex)
 			{

@@ -1,7 +1,14 @@
-VORTEXS LIVE 4.35 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.36 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.36
+- Apagar el PC con Vortexs Live abierto ya no hace perder las cuentas
+  conectadas (Twitch, Kick, YouTube). Si Windows cerraba el programa
+  justo mientras guardaba, el archivo de ajustes quedaba cortado. Ahora
+  se guarda en un archivo aparte y se cambia de una vez (queda una copia
+  .bak), y al apagar se guarda lo primero, sin preguntar.
 
 Novedades de la 4.35
 - Ya no hay que volver a conectar Twitch, Kick o YouTube cada vez que
