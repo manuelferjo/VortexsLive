@@ -131,7 +131,7 @@ namespace StreamDelay
 
 		// ---------- Constantes ----------
 
-		private const string Version = "4.36";
+		private const string Version = "4.37";
 
 		private const string TikTokName = "TikTok";
 
@@ -217,6 +217,9 @@ namespace StreamDelay
 		private readonly YouTubePlatform youtube = new YouTubePlatform();
 
 		private readonly KickPlatform kick = new KickPlatform();
+
+		// Restream: para cambiar el título de TikTok (fila TikTok de Título y categoría).
+		private readonly RestreamPlatform restream = new RestreamPlatform();
 
 		private Platform[] plats;
 

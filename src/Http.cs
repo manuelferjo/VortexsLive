@@ -120,6 +120,17 @@ namespace StreamDelay
 				{
 				}
 			}
+			else if (!string.IsNullOrEmpty(text) && text.TrimStart().StartsWith("["))
+			{
+				// Una lista suelta (Restream): se devuelve como { "data": [...] } para leerla con Arr.
+				try
+				{
+					result = new Dictionary<string, object> { { "data", json.DeserializeObject(text) } };
+				}
+				catch
+				{
+				}
+			}
 			if (statusCode < 200 || statusCode > 299)
 			{
 				throw new ApiException(statusCode, ErrorText(result, text, statusCode));

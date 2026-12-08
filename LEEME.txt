@@ -1,7 +1,17 @@
-VORTEXS LIVE 4.36 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.37 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.37
+- Título de TikTok desde Vortexs Live. TikTok no deja cambiarlo desde
+  otros programas, pero si emites a TikTok a través de Restream, ve a
+  Directo -> Título y categoría, fila TikTok -> Conectar (crea una app
+  gratis en el panel de desarrolladores de Restream, 3 pasos). Desde
+  entonces "Actualizar" cambia también el título en Restream, y Restream
+  se lo pasa a TikTok al empezar a emitir. La categoría no se puede.
+- Con la clave de TikTok LIVE Producer (sin Restream), el título se
+  sigue copiando para pegarlo allí.
 
 Novedades de la 4.36
 - Apagar el PC con Vortexs Live abierto ya no hace perder las cuentas

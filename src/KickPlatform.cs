@@ -93,6 +93,16 @@ namespace StreamDelay
 				rng2.GetBytes(stateBytes);
 			}
 			string state = B64Url(stateBytes);
+			string url = IdBase + "/oauth/authorize?" + Http.Form("response_type", "code", "client_id", ClientId, "redirect_uri", RedirectUri, "scope", Scopes, "code_challenge", challenge, "code_challenge_method", "S256", "state", state);
+			string code = WaitForCode(ui, url, state, "Kick");
+			SetTokens(Http.Send("POST", IdBase + "/oauth/token", null, null, "application/x-www-form-urlencoded", Http.Form("grant_type", "authorization_code", "code", code, "client_id", ClientId, "client_secret", ClientSecret, "redirect_uri", RedirectUri, "code_verifier", verifier)));
+			FinishLogin();
+		}
+
+		// Abre la página de autorización y espera (máximo 5 min) a que el navegador vuelva a
+		// http://localhost:17563/callback con el código. La usan Kick y Restream.
+		internal static string WaitForCode(ILoginUi ui, string url, string state, string who)
+		{
 			string code = null;
 			string error = null;
 			// Se escucha en localhost (IPv4 e IPv6, el navegador puede usar cualquiera).
@@ -120,7 +130,6 @@ namespace StreamDelay
 			}
 			try
 			{
-				string url = IdBase + "/oauth/authorize?" + Http.Form("response_type", "code", "client_id", ClientId, "redirect_uri", RedirectUri, "scope", Scopes, "code_challenge", challenge, "code_challenge_method", "S256", "state", state);
 				ui.ShowBrowserWait(url);
 				Http.OpenBrowser(url);
 				DateTime deadline = DateTime.UtcNow.AddMinutes(5.0);
@@ -190,7 +199,7 @@ namespace StreamDelay
 						goto done;
 						answer:
 						// Página que ve el usuario en el navegador al terminar.
-						Reply(stream, 200, (error == null) ? "¡Listo! Vortexs Live ya está conectado a Kick. Puedes cerrar esta pestaña." : ("Kick no ha dado permiso (" + error + "). Puedes cerrar esta pestaña."));
+						Reply(stream, 200, (error == null) ? "¡Listo! Vortexs Live ya está conectado a " + who + ". Puedes cerrar esta pestaña." : (who + " no ha dado permiso (" + error + "). Puedes cerrar esta pestaña."));
 						done:;
 					}
 				}
@@ -210,10 +219,9 @@ namespace StreamDelay
 			}
 			if (error != null)
 			{
-				throw new ApiException(0, (error == "access_denied") ? "has rechazado el acceso" : ("Kick devolvió: " + error));
+				throw new ApiException(0, (error == "access_denied") ? "has rechazado el acceso" : (who + " devolvió: " + error));
 			}
-			SetTokens(Http.Send("POST", IdBase + "/oauth/token", null, null, "application/x-www-form-urlencoded", Http.Form("grant_type", "authorization_code", "code", code, "client_id", ClientId, "client_secret", ClientSecret, "redirect_uri", RedirectUri, "code_verifier", verifier)));
-			FinishLogin();
+			return code;
 		}
 
 		// Una línea (hasta \n, sin \r), como mucho 8 KB.

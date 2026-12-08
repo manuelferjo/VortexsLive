@@ -1,5 +1,5 @@
 // Pestaña Título: cambiar el título y la categoría en Twitch, YouTube y Kick a la vez
-// (TikTok no lo permite: se copia el título para pegarlo en LIVE Studio).
+// (TikTok no lo permite: se cambia a través de Restream si está conectado; si no, se copia para pegarlo).
 // También están aquí las ventanas para crear la app de cada plataforma y conectarla.
 using System;
 using System.Collections.Generic;
@@ -46,7 +46,7 @@ namespace StreamDelay
 		private void BuildTitle(int y0)
 		{
 			plats = new Platform[3] { twitch, youtube, kick };
-			foreach (Platform p in plats)
+			foreach (Platform p in new Platform[4] { twitch, youtube, kick, restream })
 			{
 				Platform plat = p;
 				p.SavedRefresh = () => Platform.RefreshOf(ReadSavedValue(plat.Key + "_token"));
@@ -219,8 +219,9 @@ namespace StreamDelay
 					}
 					else
 					{
-						// TikTok: no hay conexión, el botón copia el título.
-						CopyText(fldTitle.Box.Text.Trim(), btnConn[3], "Copiar título");
+						// TikTok: el título se cambia a través de Restream (TikTok no deja hacerlo desde
+						// otros programas). Sin Restream, se copia para pegarlo a mano.
+						ConnectClicked(restream);
 					}
 				};
 			}
@@ -297,16 +298,13 @@ namespace StreamDelay
 				tgPlat[3].Checked = ttEnabled;
 				loading = wasLoading;
 			}
-			tgPlat[3].Hint = "Manual: copia y pega en LIVE Studio";
+			tgPlat[3].Hint = restream.Connected ? ("Vía Restream" + ((restream.Account.Length > 0) ? (" · " + restream.Account) : "")) : "Conecta Restream (o copia y pega)";
 			tgPlat[3].Invalidate();
-			if (!btnConn[3].Text.StartsWith("¡"))
-			{
-				btnConn[3].Text = "Copiar título";
-			}
-			btnConn[3].Kind = ButtonKind.Ghost;
+			btnConn[3].Text = (restream.Connected ? "Desconectar" : "Conectar");
+			btnConn[3].Kind = (restream.Connected ? ButtonKind.Ghost : ButtonKind.Primary);
 			btnConn[3].Invalidate();
-			chips[3].Text = "TIKTOK · COPIAR Y PEGAR";
-			chips[3].Selected = false;
+			chips[3].Text = restream.Connected ? "TIKTOK · VÍA RESTREAM" : "TIKTOK · COPIAR Y PEGAR";
+			chips[3].Selected = ttEnabled && restream.Connected;
 			chips[3].Enabled = ttEnabled;
 			chips[3].Invalidate();
 			int connected = 0;
@@ -316,6 +314,10 @@ namespace StreamDelay
 				{
 					connected++;
 				}
+			}
+			if (ttEnabled && restream.Connected)
+			{
+				connected++;
 			}
 			btnUpdateTitle.Text = (busyTitle ? "Actualizando…" : ((connected != 0) ? ("Actualizar en " + connected + ((connected == 1) ? " plataforma" : " plataformas")) : (ttEnabled ? "Copiar título para TikTok" : "Conecta una plataforma")));
 			btnUpdateTitle.Muted = busyTitle || (connected == 0 && !ttEnabled);
@@ -459,7 +461,7 @@ namespace StreamDelay
 		{
 			if (i == 3)
 			{
-				CopyText(fldTitle.Box.Text.Trim(), btnConn[3], "Copiar título");
+				CopyText(fldTitle.Box.Text.Trim(), chips[3], chips[3].Text);
 				return;
 			}
 			Platform p = plats[i];
@@ -565,13 +567,17 @@ namespace StreamDelay
 					}
 				}
 			}
-			if (title.Length == 0 && targets.Exists((Platform p) => p.Chosen == null))
+			if (title.Length == 0 && targets.Exists((Platform p) => p.Chosen == null && p != restream))
 			{
 				Toast("Escribe un título (o elige una categoría) antes de actualizar.", "warn");
 				fldTitle.Box.Focus();
 				return;
 			}
-			if (ttEnabled && title.Length > 0)
+			if (ttEnabled && restream.Connected)
+			{
+				targets.Add(restream);
+			}
+			else if (ttEnabled && title.Length > 0)
 			{
 				try
 				{
@@ -580,7 +586,7 @@ namespace StreamDelay
 				catch
 				{
 				}
-				AppendLog("TikTok: título copiado. Pégalo en TikTok LIVE Studio (TikTok no permite cambiarlo desde otros programas).");
+				AppendLog("TikTok: título copiado. Pégalo en Restream o en TikTok LIVE Studio (TikTok no permite cambiarlo desde otros programas). Si usas Restream, conéctalo en la fila de TikTok y se cambiará solo.");
 			}
 			if (title.Length > 0)
 			{
@@ -618,7 +624,14 @@ namespace StreamDelay
 					if (err == null)
 					{
 						ok++;
-						AppendLog(plat.Name + ": título" + ((plat.Chosen != null) ? (" y categoría (" + plat.Chosen.Name + ")") : "") + " actualizados.");
+						if (plat == restream)
+						{
+							AppendLog("TikTok (Restream): título actualizado. Restream se lo pasa a TikTok al empezar a emitir.");
+						}
+						else
+						{
+							AppendLog(plat.Name + ": título" + ((plat.Chosen != null) ? (" y categoría (" + plat.Chosen.Name + ") actualizados.") : " actualizado."));
+						}
 					}
 					else
 					{
@@ -675,6 +688,15 @@ namespace StreamDelay
 			{
 				return new string[3] { "1. Abre el panel de desarrolladores de Twitch (botón de abajo) e inicia sesión. Twitch exige tener activada la verificación en dos pasos.", "2. Pulsa \"Registrar tu aplicación\" y rellena: Nombre: Vortexs Live-tucanal · URL de redirección OAuth: http://localhost · Categoría: Application Integration · Tipo de cliente: Público.", "3. Pulsa Crear, después Administrar, y copia aquí el \"ID de cliente\"." };
 			}
+			if (p is RestreamPlatform)
+			{
+				return new string[3]
+				{
+					"1. Abre el panel de desarrolladores de Restream (botón de abajo), inicia sesión con tu cuenta de Restream y pulsa Create New. Ponle de nombre Vortexs Live.",
+					"2. En Redirect URI's añade http://localhost:" + KickPlatform.CallbackPort + "/callback (cópiala con el botón). En Scopes marca profile.read, channels.read y channels.write.",
+					"3. Guarda y copia aquí el Client ID y el Client Secret (pulsa en el secreto para verlo)."
+				};
+			}
 			if (p is KickPlatform)
 			{
 				return new string[3]
@@ -724,7 +746,7 @@ namespace StreamDelay
 			{
 				Http.OpenBrowser(p.ConsoleUrl);
 			};
-			string redirect = ((p is KickPlatform) ? KickPlatform.RedirectUri : ((p is TwitchPlatform) ? "http://localhost" : null));
+			string redirect = ((p is KickPlatform || p is RestreamPlatform) ? KickPlatform.RedirectUri : ((p is TwitchPlatform) ? "http://localhost" : null));
 			if (redirect != null)
 			{
 				VButton cr = new VButton
@@ -975,6 +997,7 @@ namespace StreamDelay
 			{
 				p.Load(get);
 			}
+			restream.Load(get);
 			fldTitle.Box.Text = get("title");
 			fldCat.Box.Text = get("cat_query");
 			ttEnabled = get("tt_on") != "0";
@@ -1009,6 +1032,7 @@ namespace StreamDelay
 				{
 					p.Save(lines);
 				}
+				restream.Save(lines);
 				lines.Add("title=" + fldTitle.Box.Text.Replace("\r", " ").Replace("\n", " "));
 				lines.Add("cat_query=" + fldCat.Box.Text.Replace("\n", " "));
 				lines.Add("tt_on=" + (ttEnabled ? "1" : "0"));
