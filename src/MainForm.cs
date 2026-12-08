@@ -131,7 +131,7 @@ namespace StreamDelay
 
 		// ---------- Constantes ----------
 
-		private const string Version = "4.34";
+		private const string Version = "4.35";
 
 		private const string TikTokName = "TikTok";
 
@@ -328,7 +328,118 @@ namespace StreamDelay
 		// El motor: recibe de OBS, guarda el delay y envía a los destinos.
 		private readonly Engine engine = new Engine();
 
-		private readonly string configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "VortexsLive.ini");
+		private readonly string configPath = PickConfigPath();
+
+		// Aviso para el Registro si los ajustes no se pueden guardar junto al programa.
+		private static string configNote = "";
+
+		private bool configSaveWarned;
+
+		// Normalmente VortexsLive.ini va junto a VortexsLive.exe. Si esa carpeta no deja escribir
+		// (abierto desde dentro del ZIP, en una carpeta protegida o de solo lectura), cada vez que se
+		// abría se perdían las cuentas conectadas: entonces se guarda en %APPDATA%\VortexsLive.
+		private static string PickConfigPath()
+		{
+			string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+			string local = Path.Combine(baseDir, "VortexsLive.ini");
+			if (Program.Headless)
+			{
+				return local;
+			}
+			string dir = "";
+			string alt = "";
+			try
+			{
+				dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VortexsLive");
+				alt = Path.Combine(dir, "VortexsLive.ini");
+			}
+			catch
+			{
+				return local;
+			}
+			// Ya se usaba la de %APPDATA% (y es más nueva): se sigue con ella.
+			try
+			{
+				if (File.Exists(alt) && (!File.Exists(local) || File.GetLastWriteTimeUtc(alt) >= File.GetLastWriteTimeUtc(local)))
+				{
+					return alt;
+				}
+			}
+			catch
+			{
+			}
+			bool inTemp = false;
+			try
+			{
+				inTemp = Path.GetFullPath(baseDir).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase);
+			}
+			catch
+			{
+			}
+			if (!inTemp && CanWrite(baseDir))
+			{
+				return local;
+			}
+			try
+			{
+				Directory.CreateDirectory(dir);
+				string old = Path.Combine(baseDir, "StreamDelay.ini");
+				if (!File.Exists(alt))
+				{
+					if (File.Exists(local))
+					{
+						File.Copy(local, alt);
+					}
+					else if (File.Exists(old))
+					{
+						File.Copy(old, alt);
+					}
+				}
+			}
+			catch
+			{
+				return local;
+			}
+			configNote = inTemp
+				? "Estás abriendo Vortexs Live desde dentro del ZIP: tus ajustes y cuentas se guardan en %APPDATA%\\VortexsLive para no perderlos. Mejor instálalo con VortexsLive-Instalar.exe (o descomprime el ZIP) para que también se actualice solo."
+				: "La carpeta de Vortexs Live no deja guardar archivos: tus ajustes y cuentas se guardan en %APPDATA%\\VortexsLive para no perderlos.";
+			return alt;
+		}
+
+		private static bool CanWrite(string dir)
+		{
+			try
+			{
+				string test = Path.Combine(dir, ".vl-prueba-" + Process.GetCurrentProcess().Id);
+				File.WriteAllText(test, "x");
+				File.Delete(test);
+				return true;
+			}
+			catch
+			{
+				return false;
+			}
+		}
+
+		// Valor guardado ahora mismo en VortexsLive.ini ("" si no está).
+		private string ReadSavedValue(string key)
+		{
+			try
+			{
+				string prefix = key + "=";
+				foreach (string line in File.ReadAllLines(configPath))
+				{
+					if (line.StartsWith(prefix))
+					{
+						return line.Substring(prefix.Length);
+					}
+				}
+			}
+			catch
+			{
+			}
+			return "";
+		}
 
 		// Mensajes del registro que llegan desde otros hilos (los pasa a la ventana RefreshStatus).
 		private readonly Queue<string> pendingLog = new Queue<string>();
@@ -466,6 +577,13 @@ namespace StreamDelay
 				}
 			};
 			LoadConfig();
+			if (configNote.Length > 0)
+			{
+				lock (pendingLog)
+				{
+					pendingLog.Enqueue(DateTime.Now.ToString("HH:mm:ss ") + configNote);
+				}
+			}
 			// Idioma: botón pequeño en la cabecera (English / Español).
 			VButton langBtn = new VButton
 			{
@@ -1406,8 +1524,20 @@ namespace StreamDelay
 				SaveNewsConfig(lines);
 				File.WriteAllLines(configPath, lines.ToArray());
 			}
-			catch
+			catch (Exception ex)
 			{
+				// Antes se callaba: el programa parecía ir bien pero al volver a abrirlo no recordaba nada.
+				if (!configSaveWarned && !loading)
+				{
+					configSaveWarned = true;
+					try
+					{
+						AppendLog("⚠ No se pueden guardar los ajustes en " + configPath + " (" + ex.Message + "). Al cerrar se perderán las cuentas conectadas: instala Vortexs Live con VortexsLive-Instalar.exe.");
+					}
+					catch
+					{
+					}
+				}
 			}
 		}
 	}

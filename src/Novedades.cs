@@ -12,8 +12,9 @@ namespace StreamDelay
 	internal partial class MainForm
 	{
 		// Versión → cambios (de la más nueva a la más vieja).
-		private static readonly string[][] ReleaseNews = new string[9][]
+		private static readonly string[][] ReleaseNews = new string[10][]
 		{
+			new string[2] { "4.35", "• Las cuentas conectadas (Twitch, Kick, YouTube) ya no se pierden al cerrar: si Vortexs Live se abría dos veces, o desde una carpeta donde no puede guardar (por ejemplo dentro del ZIP), había que volver a conectarlas cada vez.\n• Si ya está abierto, al abrirlo otra vez se trae la ventana al frente en vez de abrir una segunda copia." },
 			new string[2] { "4.34", "• Botón del altavoz arriba (junto a «English» y «?»): silencia todos los sonidos del programa, como el pitido cuando algo falla. Los avisos se siguen viendo.\n• Los botones de tiempo (30 s, 1 min…) ya no encienden el delay solos: eligen el tiempo y lo activas con el interruptor." },
 			new string[2] { "4.33", "• Imagen del resumen: tu logo de Twitch sale más grande y con sus colores de verdad (antes, si tenía fondo transparente, se veía lavado)." },
 			new string[2] { "4.32", "• Escena vertical con un clic: Ajustes → Destinos → TikTok → «Montar escena vertical». Pone tu cámara arriba y el juego debajo, sin que los comentarios de TikTok tapen nada." },

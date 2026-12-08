@@ -48,6 +48,22 @@ namespace StreamDelay
 			plats = new Platform[3] { twitch, youtube, kick };
 			foreach (Platform p in plats)
 			{
+				Platform plat = p;
+				p.SavedRefresh = () => Platform.RefreshOf(ReadSavedValue(plat.Key + "_token"));
+				p.SessionLost = delegate(string why)
+				{
+					try
+					{
+						BeginInvoke((Action)delegate
+						{
+							AppendLog(plat.Name + ": la sesión ya no vale (" + why + "). Vuelve a conectarla en Directo → Título y categoría. Si pasa cada vez, mira que no tengas Vortexs Live abierto dos veces o en dos carpetas.");
+							SaveConfig();
+						});
+					}
+					catch
+					{
+					}
+				};
 				p.TokensChanged = delegate
 				{
 					try

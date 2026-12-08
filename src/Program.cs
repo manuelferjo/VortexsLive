@@ -32,6 +32,57 @@ namespace StreamDelay
 			get { return CaptureDir != null || SelfTest; }
 		}
 
+		[DllImport("user32.dll")]
+		private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+		[DllImport("user32.dll")]
+		private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+		// Se guarda aquí para que no se libere mientras el programa está abierto.
+		private static System.Threading.Mutex single;
+
+		private static bool TakeSingleInstance(bool waitOld)
+		{
+			try
+			{
+				single = new System.Threading.Mutex(false, "Local\\VortexsLive.UnaCopia");
+				try
+				{
+					return single.WaitOne(waitOld ? 25000 : 0, false);
+				}
+				catch (System.Threading.AbandonedMutexException)
+				{
+					return true;
+				}
+			}
+			catch
+			{
+				return true;
+			}
+		}
+
+		// Ya hay otra copia abierta: se trae al frente en vez de abrir otra.
+		private static void ShowOtherInstance()
+		{
+			try
+			{
+				Process me = Process.GetCurrentProcess();
+				foreach (Process p in Process.GetProcessesByName(me.ProcessName))
+				{
+					if (p.Id != me.Id && p.MainWindowHandle != IntPtr.Zero)
+					{
+						ShowWindow(p.MainWindowHandle, 9);
+						SetForegroundWindow(p.MainWindowHandle);
+						return;
+					}
+				}
+			}
+			catch
+			{
+			}
+			MessageBox.Show(I18n.Tr("Vortexs Live ya está abierto. Búscalo en la barra de tareas o junto al reloj."), "Vortexs Live", MessageBoxButtons.OK, MessageBoxIcon.Information);
+		}
+
 		[STAThread]
 		private static void Main(string[] args)
 		{
@@ -83,6 +134,22 @@ namespace StreamDelay
 			}
 			Crash.Install();
 			Application.EnableVisualStyles();
+			// Una sola copia abierta. Dos a la vez se pisaban: las dos renovaban la sesión de Twitch o
+			// Kick, la renovación de una dejaba sin valor la de la otra y al volver a abrir había que
+			// conectar las cuentas otra vez (además de chocar por los puertos de OBS y del chat).
+			bool waitOld = false;
+			foreach (string a in args)
+			{
+				if (a.StartsWith("--esperar=") || a.StartsWith("--actualizado=") || a.StartsWith("--revertido="))
+				{
+					waitOld = true;
+				}
+			}
+			if (!Headless && !TakeSingleInstance(waitOld))
+			{
+				ShowOtherInstance();
+				return;
+			}
 			Application.SetCompatibleTextRenderingDefault(false);
 			Theme.Init();
 			Application.Run(new MainForm());

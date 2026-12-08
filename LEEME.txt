@@ -1,7 +1,15 @@
-VORTEXS LIVE 4.34 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.35 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.35
+- Ya no hay que volver a conectar Twitch, Kick o YouTube cada vez que
+  se abre el programa. Pasaba si Vortexs Live estaba abierto dos veces
+  o si se abría desde una carpeta donde no puede guardar (por ejemplo,
+  directamente dentro del ZIP). Ahora solo se abre una copia y, si la
+  carpeta no deja guardar, los ajustes van a %APPDATA%\VortexsLive.
+- Si una plataforma deja de aceptar la sesión, el Registro dice por qué.
 
 Novedades de la 4.34
 - Botón del altavoz arriba (junto a "English" y "?"): silencia todos
