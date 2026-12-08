@@ -135,6 +135,13 @@ namespace StreamDelay
 		// La ventana guarda la configuración cuando cambian los tokens.
 		public Action TokensChanged = delegate { };
 
+		// Renovación guardada ahora mismo en VortexsLive.ini (la pone la ventana). Si otra copia del
+		// programa ya ha renovado, la nuestra deja de valer: antes de cerrar la sesión se prueba esa.
+		public Func<string> SavedRefresh = () => "";
+
+		// Aviso cuando la plataforma ya no acepta la sesión y hay que volver a conectar (va al Registro).
+		public Action<string> SessionLost = delegate { };
+
 		// Token de acceso válido (lo renueva si ha caducado). Si la plataforma ya no acepta la
 		// renovación, cierra la sesión y pide volver a conectar.
 		protected string Token()
@@ -153,15 +160,58 @@ namespace StreamDelay
 					}
 					catch (ApiException ex)
 					{
-						if (ex.Status == 400 || ex.Status == 401)
+						if (ex.Status != 400 && ex.Status != 401)
 						{
+							throw;
+						}
+						if (!RetryWithSaved())
+						{
+							string why = ex.Message;
 							Logout();
+							try
+							{
+								SessionLost(why);
+							}
+							catch
+							{
+							}
 							throw new ApiException(401, "sesión caducada: vuelve a conectar " + Name);
 						}
-						throw;
 					}
 				}
 				return access;
+			}
+		}
+
+		// Prueba la renovación que haya en VortexsLive.ini si es distinta de la nuestra (la ha
+		// guardado otra copia del programa). true = ya hay acceso nuevo.
+		private bool RetryWithSaved()
+		{
+			string saved = "";
+			try
+			{
+				saved = SavedRefresh() ?? "";
+			}
+			catch
+			{
+			}
+			if (saved.Length == 0 || saved == refresh)
+			{
+				return false;
+			}
+			refresh = saved;
+			try
+			{
+				DoRefresh();
+				return true;
+			}
+			catch (ApiException ex)
+			{
+				if (ex.Status != 400 && ex.Status != 401)
+				{
+					throw;
+				}
+				return false;
 			}
 		}
 
@@ -222,6 +272,13 @@ namespace StreamDelay
 			{
 				Chosen = new Category(catId, catName);
 			}
+		}
+
+		// La renovación que hay dentro de un "<plataforma>_token=" guardado (cifrado).
+		public static string RefreshOf(string saved)
+		{
+			string[] parts = Secret.Unprotect(saved).Split('\n');
+			return (parts.Length >= 3) ? parts[1] : "";
 		}
 
 		public void Save(List<string> lines)
