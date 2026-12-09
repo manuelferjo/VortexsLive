@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace StreamDelay
 {
-	public partial class MainForm
+	internal partial class MainForm
 	{
 		private bool valPredict;
 		private bool valMarkers;
