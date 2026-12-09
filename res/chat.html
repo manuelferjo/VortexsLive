@@ -372,6 +372,8 @@
     '¿Seguro? Borrar todo': 'Sure? Clear everything',
     'No': 'Off',
     '🙈 Ocultar': '🙈 Hide',
+    '👤 Perfil de TikTok': '👤 TikTok profile',
+    'TikTok no deja moderar desde otros programas: abre su perfil para silenciarle o bloquearle allí': "TikTok doesn't allow moderation from other programs: open their profile to mute or block them there",
     '🔇 No ver más': '🔇 Never show',
     '↩ Deshacer': '↩ Undo',
     'Un momento…': 'One moment…',
@@ -574,7 +576,7 @@
     if (m.uid) el.dataset.uid = m.p + ':' + m.uid;
     // TikTok no deja moderar desde otros programas: sus mensajes solo se pueden ocultar.
     el._raw = m;
-    if (m.id || m.uid || m.user) { el.dataset.mod = '1'; el._m = { p: m.p, id: m.id || '', uid: m.uid || '', user: m.user || '', text: plain(m.parts), roles: (m.roles || []).slice(), at: Date.now() }; }
+    if (m.id || m.uid || m.user) { el.dataset.mod = '1'; el._m = { p: m.p, id: m.id || '', uid: m.uid || '', user: m.user || '', text: plain(m.parts), roles: (m.roles || []).slice(), at: Date.now(), login: (m.data && m.data.login) || '' }; }
     noteShared(m);
     el.innerHTML = ICONS[m.p] + srcHtml(m) + rolesHtml(m.roles, m.bd) + '<span class="name" style="color:' + nameColor(m.color, m.user) + '">' + esc(m.user) + '</span>: ' + partsHtml(m.parts);
     if (m.uid && m.p !== 'tiktok') el.querySelector('.name').title = T('Pulsa para moderar · arrastra hacia la derecha para un timeout');
@@ -864,17 +866,18 @@
   // ---------- Moderar: pulsa un mensaje ----------
   if (q.get('moderar') === '0') document.body.classList.add('nomod');
   // En la plataforma: borrar, expulsar un rato o banear (con "Deshacer"). Solo aquí: ocultar el mensaje o a la persona.
-  var ACTS = [['reply', T('↩ Responder')], ['copy', T('📋 Copiar')], ['feature', ''], ['-'],
+  var ACTS = [['reply', T('↩ Responder')], ['copy', T('📋 Copiar')], ['feature', ''], ['tkprof', T('👤 Perfil de TikTok')], ['-'],
     ['del', T('🗑 Borrar')], ['purge', T('🧹 Borrar todos')], ['timeout', ''], ['ban', '⛔ Ban'], ['-'],
     ['vip', ''], ['mod', ''], ['-'],
     ['hide', T('🙈 Ocultar')], ['ignore', T('🔇 No ver más')]];
   // Lo que se hace aquí mismo, sin pedir nada a la plataforma (vale también para TikTok).
-  var LOCAL = { hide: 1, ignore: 1, copy: 1, info: 1, reply: 1, feature: 1 };
+  var LOCAL = { hide: 1, ignore: 1, copy: 1, info: 1, reply: 1, feature: 1, tkprof: 1 };
   // Mensaje que está ahora en el overlay «Destacado» (lo manda la app).
   var featNow = null;
   function isFeatured(m) { return !!(featNow && featNow.p === m.p && ((m.id && featNow.id === m.id) || (!m.id && featNow.user === m.user))); }
   function actShown(a, m) {
     if (a === 'reply') return m.p !== 'tiktok';          // en TikTok no se puede escribir
+    if (a === 'tkprof') return m.p === 'tiktok' && !!m.login;
     if (a === 'vip' || a === 'mod') return m.p === 'twitch';
     if (m.p === 'tiktok') return !!LOCAL[a];
     return true;
@@ -1146,15 +1149,17 @@
 
   // Enlaces: se abren en tu navegador predeterminado (desde el panel de OBS se abrirían en una ventanita de OBS).
   // Lo abre Vortexs Live; si no contesta, el navegador de siempre.
+  function openUrl(url, done) {
+    if (SECRET.indexOf('__') === 0) { window.open(url, '_blank', 'noopener'); return; }
+    fetch('/api/abrir', { method: 'POST', headers: { 'X-SD-Secret': SECRET, 'Content-Type': 'application/json' }, body: JSON.stringify({ url: url }) })
+      .then(function (r) { if (!r.ok) throw 0; if (done) done(); })
+      .catch(function () { window.open(url, '_blank', 'noopener'); });
+  }
   list.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.lnk');
     if (!a) return;
     e.preventDefault(); e.stopPropagation();
-    var url = a.href;
-    if (SECRET.indexOf('__') === 0) { window.open(url, '_blank', 'noopener'); return; }
-    fetch('/api/abrir', { method: 'POST', headers: { 'X-SD-Secret': SECRET, 'Content-Type': 'application/json' }, body: JSON.stringify({ url: url }) })
-      .then(function (r) { if (!r.ok) throw 0; a.classList.add('opened'); })
-      .catch(function () { window.open(url, '_blank', 'noopener'); });
+    openUrl(a.href, function () { a.classList.add('opened'); });
   }, true);
   list.addEventListener('click', function (e) {
     if (swallowClick) { swallowClick = false; return; }   // acababa de arrastrar el nombre
@@ -1187,6 +1192,7 @@
       if (a === 'info') b.title = T('Ver quién es');
       if (a === 'purge') b.title = T('Borrar todos sus mensajes del chat, sin expulsarle');
       if (a === 'feature') b.title = T('Enseñar este mensaje en el overlay «Destacado»');
+      if (a === 'tkprof') b.title = T('TikTok no deja moderar desde otros programas: abre su perfil para silenciarle o bloquearle allí');
       if (a === 'del' && !m.id && m.p !== 'youtube') b.disabled = true;
       if (!LOCAL[a] && a !== 'del' && !m.uid) b.disabled = true;
       function sure(text) {
@@ -1198,6 +1204,7 @@
       b.onclick = function () {
         var res = bar.querySelector('.mres');
         if (a === 'reply') { closeBars(null); startReply(m); return; }
+        if (a === 'tkprof') { openUrl('https://www.tiktok.com/@' + encodeURIComponent(m.login)); closeBars(null); return; }
         if (a === 'feature') { if (isFeatured(m)) doMod(el, 'unfeature', bar, b); else doMod(el, 'feature', bar, b, { item: el._raw }); return; }
         if (a === 'copy') {
           copyText(m.text).then(function () { res.className = 'mres ok'; res.textContent = '✓ ' + T('Copiado'); setTimeout(function () { closeBars(null); }, 1000); },

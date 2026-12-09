@@ -349,7 +349,7 @@ namespace StreamDelay
 			VButton ok = new VButton { Kind = ButtonKind.Primary, Text = "Listo", FontSize = 10f };
 			Place(f, test, 20f, 574f, 190f, 44f);
 			Place(f, ok, 218f, 574f, 222f, 44f);
-			test.Click += delegate { SendTestAlert(); };
+			test.Click += delegate { SendTestAlert(null); };
 			ok.Click += delegate { f.Close(); };
 			f.FormClosing += delegate { PlaySoundPreview(null, 0); SaveConfig(); };
 			// En las capturas de GitHub se abre sin bloquear, para poder hacerle la foto.

@@ -640,13 +640,57 @@ namespace StreamDelay
 		};
 		private int testAlertNext;
 
-		private void SendTestAlert()
+		// Pruebas por plataforma: { plataforma, tipo, usuario, texto, cantidad, nombre en el menú }.
+		private static readonly string[][] TestAlertsByPlatform = new string[][]
+		{
+			new string[] { "twitch", "follow", "Pepe", "Pepe te sigue", "", "Twitch · Follow" },
+			new string[] { "twitch", "sub", "Ana", "Ana se ha suscrito (nivel 1)", "", "Twitch · Sub" },
+			new string[] { "twitch", "giftbomb", "Generoso", "Generoso ha regalado 5 suscripciones al chat", "5", "Twitch · Subs regaladas" },
+			new string[] { "twitch", "raid", "Nocturno", "Nocturno hace raid con 42 espectadores", "42", "Twitch · Raid" },
+			new string[] { "twitch", "bits", "Laura", "Laura ha enviado 500 bits", "500 bits", "Twitch · Bits" },
+			new string[] { "twitch", "reward", "Marta", "Marta ha canjeado Hidrátate", "1.500 pts", "Twitch · Canje de puntos" },
+			new string[] { "kick", "follow", "KickNuevo", "KickNuevo te sigue", "", "Kick · Follow" },
+			new string[] { "kick", "sub", "KickSub", "KickSub se ha suscrito", "", "Kick · Sub" },
+			new string[] { "kick", "giftbomb", "KickFan", "KickFan ha regalado 5 suscripciones", "5", "Kick · Subs regaladas" },
+			new string[] { "kick", "kicks", "Kickero", "Kickero ha enviado 100 Kicks", "100 Kicks", "Kick · Kicks" },
+			new string[] { "kick", "raid", "Amigo", "Amigo hace host con 30 espectadores", "30", "Kick · Host" },
+			new string[] { "tiktok", "follow", "Seguidora", "Seguidora te sigue", "", "TikTok · Follow" },
+			new string[] { "tiktok", "sub", "Fiel", "Fiel se ha suscrito", "", "TikTok · Sub" },
+			new string[] { "tiktok", "tiktokgift", "Racha", "Racha ha enviado 5 × Rosa", "💎 5", "TikTok · Regalo" },
+			new string[] { "youtube", "superchat", "ytfan", "ytfan ha enviado un Super Chat de 5,00 €", "5,00 €", "YouTube · Super Chat" },
+			new string[] { "youtube", "giftmember", "Socio", "Socio ha regalado 5 membresías", "5", "YouTube · Membresías regaladas" }
+		};
+
+		// Menú del botón "Probar una alerta": una cualquiera (en orden) o la de una plataforma concreta.
+		private void TestAlertMenu(Control anchor)
+		{
+			ContextMenuStrip menu = DarkMenu();
+			ToolStripMenuItem next = new ToolStripMenuItem(I18n.Tr("La siguiente (van rotando)"));
+			next.Click += delegate { SendTestAlert(null); };
+			menu.Items.Add(next);
+			string lastPlat = "";
+			foreach (string[] t in TestAlertsByPlatform)
+			{
+				string[] item = t;
+				if (item[0] != lastPlat)
+				{
+					menu.Items.Add(new ToolStripSeparator());
+					lastPlat = item[0];
+				}
+				ToolStripMenuItem option = new ToolStripMenuItem(I18n.Tr(item[5]));
+				option.Click += delegate { SendTestAlert(item); };
+				menu.Items.Add(option);
+			}
+			menu.Show(anchor, new Point(0, anchor.Height + 2));
+		}
+
+		private void SendTestAlert(string[] chosen)
 		{
 			if (!EnsureChatServer())
 			{
 				return;
 			}
-			string[] t = TestAlerts[testAlertNext++ % TestAlerts.Length];
+			string[] t = chosen ?? TestAlerts[testAlertNext++ % TestAlerts.Length];
 			Dictionary<string, object> ev = new Dictionary<string, object>
 			{
 				{ "t", "ev" }, { "p", t[0] }, { "kind", t[1] }, { "user", t[2] }, { "text", I18n.Tr(t[3]) }, { "amount", t[4] }, { "test", true }
@@ -696,7 +740,7 @@ namespace StreamDelay
 			VButton snd = new VButton { Kind = ButtonKind.Ghost, Text = "Personalizar", FontSize = 9f, Icon = "gear" };
 			Place(a, snd, 214f, 250f, 186f, 34f);
 			snd.Click += delegate { AlertCustomDialog(); };
-			test.Click += delegate { SendTestAlert(); };
+			test.Click += delegate { TestAlertMenu(test); };
 			Box(a, 20f, 288f, 380f, 30f, delegate(Graphics g, Rectangle r)
 			{
 				Theme.DrawWrapped(g, "Personalizar: texto, imagen o GIF, sonido y mínimo de cada tipo. «Probar» manda un tipo distinto cada vez.", Theme.Body(7.25f), Theme.Muted, r);

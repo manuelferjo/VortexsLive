@@ -72,7 +72,11 @@ namespace StreamDelay
             if (TwitchState.Length > 0)
             {
                 if (TwitchApi != null && TwitchApi.Connected) { FollowsState = "conectando"; follows = new TwitchFollows(this, TwitchApi, Clean(TwitchChannel)); follows.Start(); }
-                else FollowsState = "sin conectar";
+                else
+                {
+                    FollowsState = "sin conectar";
+                    Log("Follows de Twitch: no saldrán en el chat ni en las alertas hasta que conectes tu cuenta de Twitch (Chat → Follows y donaciones, o Directo → Título y categoría).");
+                }
             }
             if (StreamElementsToken.Trim().Length > 0) { StreamElementsState = "conectando"; se = new StreamElementsAlerts(this, StreamElementsToken); se.Start(); }
             if (StreamlabsToken.Trim().Length > 0) { StreamlabsState = "conectando"; sl = new StreamlabsAlerts(this, StreamlabsToken); sl.Start(); }
