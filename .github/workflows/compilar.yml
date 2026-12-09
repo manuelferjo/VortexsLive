@@ -224,3 +224,12 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "No se pudo adjuntar $($zip.Name) a la Release" }
             "Adjuntado $($zip.Name) a la Release $env:ETIQUETA"
           }
+          # Si la Release se publicó sin texto (desde el móvil con el enlace corto), se ponen las notas.
+          $notas = ".github\notas\$($env:ETIQUETA).md"
+          if (Test-Path $notas) {
+            $body = gh release view $env:ETIQUETA --repo $env:GITHUB_REPOSITORY --json body -q .body
+            if ([string]::IsNullOrWhiteSpace($body)) {
+              gh release edit $env:ETIQUETA --repo $env:GITHUB_REPOSITORY --notes-file $notas
+              "Notas de $notas puestas en la Release"
+            }
+          }
