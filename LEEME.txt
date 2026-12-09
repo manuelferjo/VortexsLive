@@ -16,8 +16,14 @@ Novedades de la 4.37
   de aviso, así que salen en el chat conjunto y en las alertas en más
   casos. Si TikTok manda un aviso que aún no se entiende, queda
   apuntado en el Registro ("TikTok: aviso no reconocido").
-- Recuerda: los follows de Twitch necesitan tener Twitch conectado en
-  Directo -> Título y categoría (Twitch no los da de otra forma).
+- Los follows de Twitch necesitan tener Twitch conectado. Si no lo
+  está, el botón de la pestaña Chat lo dice en amarillo
+  ("Follows de Twitch: conecta Twitch") y el Registro lo avisa.
+- Chat: al pulsar un mensaje de TikTok sale "Perfil de TikTok", que
+  abre su perfil para silenciarle o bloquearle allí (TikTok no deja
+  moderar desde otros programas).
+- Overlays -> Alertas -> "Probar una alerta" deja elegir plataforma y
+  tipo: follow de TikTok, sub de Kick, raid de Twitch, Super Chat...
 
 Novedades de la 4.36
 - Apagar el PC con Vortexs Live abierto ya no hace perder las cuentas

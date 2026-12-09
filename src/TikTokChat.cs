@@ -218,6 +218,14 @@ namespace StreamDelay
             return "";
         }
 
+        // El @usuario (para abrir su perfil desde el chat y silenciarle o bloquearle en TikTok).
+        static Dictionary<string, object> Login(object u)
+        {
+            string s = First(u, "uniqueId", "displayId", "username");
+            if (s.Length == 0) return null;
+            return new Dictionary<string, object> { { "login", s } };
+        }
+
         // Nombre que se ve en TikTok (apodo); si no hay, el @usuario.
         static string Nick(object u)
         {
@@ -293,7 +301,7 @@ namespace StreamDelay
             hub.Emit(new ChatItem
             {
                 t = "msg", p = "tiktok", id = J.S(d, "common", "msgId"), uid = UserId(u),
-                user = Nick(u), roles = Roles(d), parts = parts
+                user = Nick(u), roles = Roles(d), parts = parts, data = Login(u)
             });
         }
 
@@ -313,7 +321,7 @@ namespace StreamDelay
             hub.Emit(new ChatItem
             {
                 t = "msg", p = "tiktok", id = J.S(d, "common", "msgId"), uid = UserId(u),
-                user = Nick(u), roles = Roles(d), parts = parts
+                user = Nick(u), roles = Roles(d), parts = parts, data = Login(u)
             });
         }
 

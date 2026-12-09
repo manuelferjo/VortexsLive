@@ -161,6 +161,8 @@ namespace StreamDelay
 					if (btnChatAlerts.Text != summary)
 					{
 						btnChatAlerts.Text = summary;
+						// En amarillo (botón principal) cuando falta conectar Twitch.
+						btnChatAlerts.Kind = summary.StartsWith("Follows de Twitch") ? ButtonKind.Primary : ButtonKind.Ghost;
 						btnChatAlerts.Invalidate();
 					}
 				}
@@ -642,6 +644,11 @@ namespace StreamDelay
 					return "Follows y donaciones · " + configured + " configurado" + ((configured == 1) ? "" : "s");
 				}
 				return "Follows y donaciones · sin configurar";
+			}
+			// Twitch sin conectar: sus follows no pueden llegar. Se dice en el propio botón.
+			if (hub.FollowsState == "sin conectar")
+			{
+				return "Follows de Twitch: conecta Twitch (pulsa aquí)";
 			}
 			return "Follows y donaciones · " + active + " activo" + ((active == 1) ? "" : "s") + (problem ? " · revisar" : "");
 		}
