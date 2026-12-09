@@ -12,6 +12,12 @@ Novedades de la 4.37
   se lo pasa a TikTok al empezar a emitir. La categoría no se puede.
 - Con la clave de TikTok LIVE Producer (sin Restream), el título se
   sigue copiando para pegarlo allí.
+- Follows, subs y regalos de TikTok y Kick: se reconocen más formatos
+  de aviso, así que salen en el chat conjunto y en las alertas en más
+  casos. Si TikTok manda un aviso que aún no se entiende, queda
+  apuntado en el Registro ("TikTok: aviso no reconocido").
+- Recuerda: los follows de Twitch necesitan tener Twitch conectado en
+  Directo -> Título y categoría (Twitch no los da de otra forma).
 
 Novedades de la 4.36
 - Apagar el PC con Vortexs Live abierto ya no hace perder las cuentas
