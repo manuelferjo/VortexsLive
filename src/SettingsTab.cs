@@ -93,7 +93,7 @@ namespace StreamDelay
 
 			// Recuadro de opciones.
 			Card optionsCard = new Card();
-			Place(this, optionsCard, 20f, y0, 420f, 134f, PageSettings);
+			Place(this, optionsCard, 20f, y0, 420f, 178f, PageSettings);
 			setCards = new Card[4] { destCard, obsCard, optionsCard, BuildAnnounce(y0) };
 			tgReplay = new Toggle
 			{
@@ -149,6 +149,17 @@ namespace StreamDelay
 				{
 					SaveConfig();
 				}
+			};
+			VButton btnValorant = new VButton
+			{
+				Kind = ButtonKind.Ghost,
+				Text = "VALORANT: predicciones y marcas en Twitch",
+				FontSize = 9f
+			};
+			Place(optionsCard, btnValorant, 18f, 134f, 384f, 34f);
+			btnValorant.Click += delegate
+			{
+				ValorantDialog();
 			};
 		}
 
