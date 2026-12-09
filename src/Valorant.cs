@@ -193,6 +193,7 @@ namespace StreamDelay
 			if (valMarkers)
 			{
 				string mark = "Empieza partida · " + MapText;
+				SaveMarkToFile(DateTime.Now, mark);
 				AfterDelay(delegate { TwitchInBackground("marca", delegate { twitch.CreateMarker(mark); }); });
 			}
 			if (valPredict && RiotLocal.RoundsToWin(valQueue) > 0)
@@ -229,6 +230,16 @@ namespace StreamDelay
 			{
 				result = (a > e) ? "win" : "loss";
 			}
+			else if (target > 0 && a == e && a + e > 0)
+			{
+				// Empate: en competitivo la prórroga se puede acabar en empate por votación.
+				result = "draw";
+			}
+			else if (target > 0 && hi < target && a + e <= 3)
+			{
+				// Se acabó en las primeras rondas sin llegar a ganar nadie: remake (cuenta como empate).
+				result = "remake";
+			}
 			string score = a + "-" + e;
 			AppendLog("VALORANT: fin de partida (" + MapText + ", " + score + ").");
 			if (!ValorantCanUseTwitch())
@@ -238,13 +249,25 @@ namespace StreamDelay
 			}
 			if (valMarkers)
 			{
-				string mark = "Fin de partida · " + MapText + " " + score + ((result == "win") ? " ✅" : ((result == "loss") ? " ❌" : ""));
+				string mark = "Fin de partida · " + MapText + " " + score + ((result == "win") ? " ✅" : ((result == "loss") ? " ❌" : ((result == "draw") ? " (empate)" : ((result == "remake") ? " (remake)" : ""))));
+				SaveMarkToFile(DateTime.Now, mark);
 				AfterDelay(delegate { TwitchInBackground("marca", delegate { twitch.CreateMarker(mark); }); });
 			}
 			string[] pred = valPred;
 			valPred = null;
 			if (pred == null)
 			{
+				return;
+			}
+			if (result == "draw" || result == "remake")
+			{
+				// Empate o remake: se cancela y Twitch devuelve los puntos a todos. También con el delay.
+				string why = (result == "draw") ? "empate" : "remake";
+				AfterDelay(delegate
+				{
+					TwitchInBackground("predicción", delegate { twitch.EndPrediction(pred[0], "CANCELED", null); });
+					AppendLog("VALORANT: " + why + " (" + score + "): predicción cancelada, se devuelven los puntos.");
+				});
 				return;
 			}
 			if (result.Length == 0)
@@ -295,6 +318,7 @@ namespace StreamDelay
 					LogLater("Marca puesta en el VOD de Twitch: " + desc + ".");
 				});
 			};
+			SaveMarkToFile(DateTime.Now.AddMilliseconds(-MarkLeadMs), desc);
 			if (wait < 500)
 			{
 				make();
@@ -308,6 +332,31 @@ namespace StreamDelay
 			AppendLog(from + ": jugada marcada (sale en el VOD de Twitch" + ((wait >= 500) ? (" cuando el directo llegue a ese momento, en " + (wait / 1000) + " s") : "") + ").");
 			Toast("📍 Jugada marcada", "info");
 			return "Jugada marcada";
+		}
+
+		// Las marcas también se guardan en %APPDATA%\VortexsLive\marcas.csv (vale para Kick y para
+		// Vortexs Clips): "milisegundos_desde_1970;fecha y hora;descripción", con la hora real de la
+		// jugada. Con delay_log.csv se sabe en qué segundo del VOD cae.
+		public static string MarksFile
+		{
+			get { return System.IO.Path.Combine(System.IO.Path.GetDirectoryName(DelayLog.FilePath), "marcas.csv"); }
+		}
+
+		private void SaveMarkToFile(DateTime when, string desc)
+		{
+			try
+			{
+				System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(MarksFile));
+				long ms = (long)(when.ToUniversalTime() - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+				if (!System.IO.File.Exists(MarksFile))
+				{
+					System.IO.File.AppendAllText(MarksFile, "ms_1970;fecha_hora;descripcion" + Environment.NewLine, System.Text.Encoding.UTF8);
+				}
+				System.IO.File.AppendAllText(MarksFile, ms + ";" + when.ToString("yyyy-MM-dd HH:mm:ss") + ";" + desc.Replace(";", ",") + Environment.NewLine, System.Text.Encoding.UTF8);
+			}
+			catch
+			{
+			}
 		}
 
 		// Espera lo que dura el delay ahora mismo (lo que tarda el público en verlo).
@@ -348,13 +397,13 @@ namespace StreamDelay
 		// Ventana de opciones (Ajustes → Opciones → VALORANT).
 		private void ValorantDialog()
 		{
-			Form f = DarkForm("VALORANT en Twitch", 460, 420);
+			Form f = DarkForm("VALORANT en Twitch", 460, 480);
 			Card card = new Card
 			{
 				Title = "Predicciones y marcas",
 				Subtitle = "Lee la partida de VALORANT de este PC. Necesita Twitch conectado."
 			};
-			Place(f, card, 20f, 18f, 420f, 310f);
+			Place(f, card, 20f, 18f, 420f, 370f);
 			Toggle tp = new Toggle { Text = "Predicción «¿Ganamos esta partida?» automática", Checked = valPredict };
 			Place(card, tp, 18f, 58f, 384f, 28f);
 			Label(card, "TIEMPO PARA VOTAR", 20f, 92f, 380f);
@@ -363,9 +412,9 @@ namespace StreamDelay
 			Choice(card, new string[4] { "1 min", "2 min", "3 min", "5 min" }, (pick < 0) ? 2 : pick, 20f, 110f, 86f, delegate(int i) { valPredWindow = wins[i]; SaveConfig(); });
 			Toggle tm = new Toggle { Text = "Marcas en el VOD al empezar y acabar cada partida", Checked = valMarkers };
 			Place(card, tm, 18f, 150f, 384f, 28f);
-			Box(card, 20f, 184f, 380f, 116f, delegate(Graphics g, Rectangle r)
+			Box(card, 20f, 184f, 380f, 176f, delegate(Graphics g, Rectangle r)
 			{
-				Theme.DrawWrapped(g, "La predicción se abre cuando la partida empieza de verdad (no en selección de agente, por si se esquiva o cambia el mapa) y se resuelve sola al acabar, cuando el público ve el final (con el delay). Si no está claro quién ganó (rendición) te avisa para que la resuelvas tú. Solo en competitivo, sin clasificar, Premier, Swiftplay y Spike Rush. Si conectaste Twitch antes de la 4.37, vuelve a conectarlo una vez para dar el permiso de predicciones.", Theme.Body(8f), Theme.Muted, r);
+				Theme.DrawWrapped(g, "La predicción se abre cuando la partida empieza de verdad (no en selección de agente, por si se esquiva o cambia el mapa) y se resuelve sola al acabar, cuando el público ve el final (con el delay). Si hay empate o remake se cancela y se devuelven los puntos; si no está claro quién ganó (rendición) te avisa para que la resuelvas tú. Solo en competitivo, sin clasificar, Premier, Swiftplay y Spike Rush. Tus marcas (las automáticas y las de Ctrl+Alt+M) salen en Twitch en el Productor de vídeo, al abrir el VOD, y también se guardan en «Ver mis marcas». Si conectaste Twitch antes de la 4.37, vuelve a conectarlo una vez para dar el permiso de predicciones.", Theme.Body(8f), Theme.Muted, r);
 			});
 			tp.CheckedChanged += delegate
 			{
@@ -379,8 +428,27 @@ namespace StreamDelay
 				UpdateValorantWatch();
 				SaveConfig();
 			};
+			VButton marks = new VButton { Kind = ButtonKind.Ghost, Text = "Ver mis marcas", FontSize = 9f };
+			Place(f, marks, 20f, 402f, 200f, 36f);
+			marks.Click += delegate
+			{
+				try
+				{
+					if (System.IO.File.Exists(MarksFile))
+					{
+						System.Diagnostics.Process.Start("notepad.exe", "\"" + MarksFile + "\"");
+					}
+					else
+					{
+						Toast("Aún no hay marcas guardadas.", "info");
+					}
+				}
+				catch
+				{
+				}
+			};
 			VButton close = new VButton { Kind = ButtonKind.Primary, Text = "Listo", FontSize = 9f };
-			Place(f, close, 300f, 342f, 140f, 36f);
+			Place(f, close, 300f, 402f, 140f, 36f);
 			close.Click += delegate { f.Close(); };
 			f.ShowDialog(this);
 		}

@@ -29,12 +29,18 @@ Novedades de la 4.37
   momento (unos segundos antes, que es cuando suele ser la jugada).
   Con delay, la marca se pone cuando el directo llega a ese momento.
   Necesita Twitch conectado y estar en directo.
+  Dónde verlas: en Twitch, Panel de control del creador -> Contenido ->
+  Productor de vídeo -> abre la emisión: salen en la línea de tiempo
+  (hay que tener activado guardar emisiones anteriores). También se
+  guardan en %APPDATA%\VortexsLive\marcas.csv (botón "Ver mis marcas"
+  en Ajustes -> Opciones -> VALORANT), con la hora de cada jugada.
 - VALORANT en Twitch (Ajustes -> Opciones -> "VALORANT: predicciones y
   marcas en Twitch"):
   * Predicción "¿Ganamos esta partida?" automática: se abre cuando la
     partida empieza de verdad (no en selección de agente, por si se
     esquiva o cambia el mapa) y se resuelve sola al acabar, cuando el
-    público ve el final (con el delay). Si no está claro quién ganó
+    público ve el final (con el delay). Con empate (prórroga) o remake
+    se cancela y se devuelven los puntos. Si no está claro quién ganó
     (rendición), te avisa para hacerlo a mano.
   * Marcas en el VOD al empezar y acabar cada partida (con el mapa y
     el resultado), para encontrar cada partida al momento.
