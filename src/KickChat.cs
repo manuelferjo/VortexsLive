@@ -151,8 +151,11 @@ namespace StreamDelay
                     hub.Emit(new ChatItem { t = "del", p = "kick", uid = J.S(data, "user", "id"), kind = until.Length > 0 ? "timeout" : "ban" });
                     break;
                 case @"App\Events\SubscriptionEvent":
+                case @"App\Events\ChannelSubscriptionEvent":
                     {
-                        string u = J.S(data, "username"); long months = J.N(data, 1, "months");
+                        string u = J.S(data, "username");
+                        if (u.Length == 0) u = J.S(data, "user", "username");
+                        long months = J.N(data, 1, "months");
                         Event("sub", u, months > 1 ? u + " lleva " + months + " meses suscrito" : u + " se ha suscrito", null);
                     }
                     break;
@@ -173,7 +176,8 @@ namespace StreamDelay
                 case @"App\Events\FollowersUpdated":
                     {
                         string u = J.S(data, "username");
-                        if (u.Length > 0 && J.S(data, "followed").ToLowerInvariant() == "true") Event("follow", u, u + " te sigue", null);
+                        if (u.Length == 0) u = J.S(data, "user", "username");
+                        if (u.Length > 0 && J.S(data, "followed").ToLowerInvariant() != "false") Event("follow", u, u + " te sigue", null);
                     }
                     break;
                 default:

@@ -108,8 +108,9 @@ namespace StreamDelay
             try { o = Web.Parse(text); }
             catch { return; }
             var list = J.L(o, "messages");
-            if (list.Count > 0) { foreach (var m in list) Event(J.S(m, "type"), J.At(m, "data")); return; }
-            if (J.S(o, "type").Length > 0) Event(J.S(o, "type"), J.At(o, "data"));
+            // Algunos eventos traen los datos en "data" y otros sueltos (como {"type":"follow","user":…}).
+            if (list.Count > 0) { foreach (var m in list) Event(J.S(m, "type"), J.At(m, "data") ?? m); return; }
+            if (J.S(o, "type").Length > 0) Event(J.S(o, "type"), J.At(o, "data") ?? o);
         }
 
         void Event(string type, object d)
@@ -137,16 +138,31 @@ namespace StreamDelay
                     }
                     break;
                 case "WebcastSocialMessage":
+                case "follow":
+                case "share":
                     {
-                        // Follow o compartir: se distingue por el texto que TikTok enseña en el chat.
-                        string k = (J.S(d, "common", "displayText", "key") + " " + J.S(d, "displayType")).ToLowerInvariant();
-                        if (k.Contains("follow"))
+                        Live();
+                        // Follow o compartir: según la versión llega con "action" (1 = follow, 3 = compartir)
+                        // o solo con el texto que TikTok enseña en el chat ("…follow…" / "…share…").
+                        string k = (J.S(d, "common", "displayText", "key") + " " + J.S(d, "displayType") + " " +
+                                    J.S(d, "common", "displayText", "defaultPattern") + " " + J.S(d, "label")).ToLowerInvariant();
+                        long action = J.N(d, 0, "action");
+                        bool follow = type == "follow" || action == 1 || k.Contains("follow");
+                        if (follow)
                         {
                             string u = Nick(J.At(d, "user"));
                             if (u.Length > 0) Ev("follow", u, u + " te sigue", null);
                         }
+                        else if (type == "WebcastSocialMessage" && action != 3 && !k.Contains("share"))
+                        {
+                            // Un aviso que no sabemos leer: se apunta una vez en el Registro para poder arreglarlo.
+                            string what = (k.Trim().Length > 0 ? k.Trim() : "acción " + action);
+                            if (unknownSocial.Add(what) && unknownSocial.Count <= 5) hub.Log("TikTok: aviso no reconocido (" + what + ")");
+                        }
                     }
                     break;
+                case "subscribe": Live(); goto case "WebcastSubNotifyMessage";
+                case "gift": Live(); Gift(d); break;
                 case "WebcastRoomUserSeqMessage":
                     {
                         Live();
@@ -319,6 +335,8 @@ namespace StreamDelay
             string what = count > 1 ? count + " × " + name : name;
             Ev("tiktokgift", u, u + " ha enviado " + what, diamonds > 0 ? "💎 " + diamonds.ToString("N0", CultureInfo.GetCultureInfo("es-ES")) : null);
         }
+
+        readonly HashSet<string> unknownSocial = new HashSet<string>();
 
         void Ev(string kind, string u, string text, string amount)
         {

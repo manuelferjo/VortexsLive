@@ -339,6 +339,21 @@ static class VerifyChat
         };
         foreach (var l in shared) { Out.AppendLine(" > " + (l.Length > 60 ? l.Substring(0, 60) : l)); Call(tw, "Handle", l, wr); }
 
+        Section("Follows y subs (formatos nuevos)");
+        string[] tkNew =
+        {
+            "{\"messages\":[{\"type\":\"WebcastSocialMessage\",\"data\":{\"action\":1,\"user\":{\"nickname\":\"PorAccion\"}}},{\"type\":\"WebcastSocialMessage\",\"data\":{\"action\":3,\"user\":{\"nickname\":\"Compartio\"}}}]}",
+            "{\"messages\":[{\"type\":\"follow\",\"user\":{\"nickname\":\"Suelta\"}},{\"type\":\"subscribe\",\"user\":{\"nickname\":\"SubSuelto\"}},{\"type\":\"gift\",\"user\":{\"nickname\":\"RegaloSuelto\"},\"gift\":{\"name\":\"Rosa\",\"diamondCount\":1}}]}",
+            "{\"messages\":[{\"type\":\"WebcastSocialMessage\",\"data\":{\"common\":{\"displayText\":{\"key\":\"pm_raro\"}},\"user\":{\"nickname\":\"Raro\"}}}]}",
+        };
+        foreach (var s in tkNew) { Out.AppendLine(" > " + (s.Length > 60 ? s.Substring(0, 60) : s)); Call(tk, "Handle", s); }
+        string[] kcNew =
+        {
+            "{\"event\":\"App\\\\Events\\\\ChannelSubscriptionEvent\",\"data\":{\"user\":{\"username\":\"sub3\"},\"months\":2}}",
+            "{\"event\":\"App\\\\Events\\\\FollowersUpdated\",\"data\":{\"user\":{\"username\":\"nuevo2\"}}}",
+        };
+        foreach (var k in kcNew) { Out.AppendLine(" > " + (k.Length > 60 ? k.Substring(0, 60) : k)); Call(kc, "Handle", k); }
+
         // Con un segundo argumento se guarda en ese archivo (UTF-8), sin depender de la consola.
         if (a.Length > 1) File.WriteAllText(a[1], Out.ToString(), new UTF8Encoding(false));
         else { Console.OutputEncoding = Encoding.UTF8; Console.Write(Out.ToString()); }
