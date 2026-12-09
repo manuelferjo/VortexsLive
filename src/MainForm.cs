@@ -171,7 +171,7 @@ namespace StreamDelay
 
 		// Atajos con Ctrl+Alt+Mayús para el resto de acciones del Mando (para la acción «Tecla de
 		// acceso rápido» del Stream Deck, que no abre el navegador). Id del atajo 5…: acción, tecla.
-		private static readonly string[][] DeckHotkeys = new string[9][]
+		private static readonly string[][] DeckHotkeys = new string[10][]
 		{
 			new string[2] { "on", "A" },
 			new string[2] { "off", "Q" },
@@ -181,7 +181,8 @@ namespace StreamDelay
 			new string[2] { "preset&n=4", "D4" },
 			new string[2] { "preset&n=5", "D5" },
 			new string[2] { "preset&n=6", "D6" },
-			new string[2] { "cortar", "X" }
+			new string[2] { "cortar", "X" },
+			new string[2] { "marca", "M" }
 		};
 
 		// Texto del atajo de una acción del Mando ("" si no tiene).
@@ -1404,6 +1405,10 @@ namespace StreamDelay
 				{
 					pendingLog.Enqueue("Aviso: Ctrl+Alt+C ya lo usa otro programa.");
 				}
+				if (!RegisterHotKey(base.Handle, 100, mods, (uint)Keys.M))
+				{
+					pendingLog.Enqueue("Aviso: Ctrl+Alt+M ya lo usa otro programa.");
+				}
 				for (int i = 0; i < DeckHotkeys.Length; i++)
 				{
 					Keys key = (Keys)Enum.Parse(typeof(Keys), DeckHotkeys[i][1]);
@@ -1433,6 +1438,9 @@ namespace StreamDelay
 					break;
 				case 4:
 					SaveClip("Ctrl+Alt+C", null);
+					break;
+				case 100:
+					MarkMoment("Ctrl+Alt+M");
 					break;
 				default:
 				{
@@ -1474,6 +1482,7 @@ namespace StreamDelay
 			{
 				UnregisterHotKey(base.Handle, i);
 			}
+			UnregisterHotKey(base.Handle, 100);
 			SaveConfig();
 			SummaryOnClose();
 			FlushAllClipDeletes();

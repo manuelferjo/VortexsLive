@@ -834,6 +834,9 @@ namespace StreamDelay
 			case "clip":
 				msg = SaveClip("Mando", null) ? ("Guardando clip (últimos " + ClipSeconds + " s)…") : "Se acaba de guardar un clip";
 				break;
+			case "marca":
+				msg = MarkMoment("Mando");
+				break;
 			case "probar_aviso":
 				Alert("Aviso de prueba desde el mando.", "bad");
 				msg = "Aviso de prueba enviado";
@@ -1010,7 +1013,7 @@ namespace StreamDelay
 		// «Acceder en segundo plano»).
 		private void StreamDeckDialog()
 		{
-			string[][] rows = new string[13][]
+			string[][] rows = new string[14][]
 			{
 				new string[2] { "Activar / quitar delay", "toggle" },
 				new string[2] { "Activar delay", "on" },
@@ -1024,7 +1027,8 @@ namespace StreamDelay
 				new string[2] { "Delay guardado 5 (" + PresetLabel(4) + ")", "preset&n=5" },
 				new string[2] { "Delay guardado 6 (" + PresetLabel(5) + ")", "preset&n=6" },
 				new string[2] { "Guardar clip (últimos 60 s)", "clip" },
-				new string[2] { "Cortar ya (¡sin confirmación!)", "cortar" }
+				new string[2] { "Cortar ya (¡sin confirmación!)", "cortar" },
+				new string[2] { "Marcar jugada en el VOD de Twitch", "marca" }
 			};
 			float rowH = 36f;
 			float top = 150f;

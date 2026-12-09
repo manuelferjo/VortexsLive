@@ -18,6 +18,7 @@ namespace StreamDelay
 			new string[] { "Ctrl+Alt+D", "Activar o desactivar el delay" },
 			new string[] { "Ctrl+Alt+↑ / ↓", "Subir o bajar 5 s el delay" },
 			new string[] { "Ctrl+Alt+C", "Clip de los últimos 60 s" },
+			new string[] { "Ctrl+Alt+M", "Marcar jugada en el VOD de Twitch" },
 			new string[] { "Ctrl+Alt+Mayús+1 … 6", "Delays guardados 1 a 6" },
 			new string[] { "Ctrl+Alt+Mayús+A", "Activar el delay" },
 			new string[] { "Ctrl+Alt+Mayús+Q", "Quitar el delay" },
