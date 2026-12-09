@@ -215,6 +215,28 @@ namespace StreamDelay
 			Api("PATCH", ApiBase + "/predictions", H(), body);
 		}
 
+		// Puntos apostados a cada opción: { opción 1, opción 2 } (-1 si Twitch no lo dice).
+		public long[] PredictionPoints(string predictionId)
+		{
+			EnsureUser();
+			long[] pts = new long[2] { -1, -1 };
+			List<Dictionary<string, object>> list = Http.Arr(Api("GET", ApiBase + "/predictions?broadcaster_id=" + userId + "&id=" + Uri.EscapeDataString(predictionId), H(), null), "data");
+			if (list.Count == 0)
+			{
+				return pts;
+			}
+			List<Dictionary<string, object>> outcomes = Http.Arr(list[0], "outcomes");
+			for (int i = 0; i < 2 && i < outcomes.Count; i++)
+			{
+				long n;
+				if (long.TryParse(Http.Str(outcomes[i], "channel_points"), out n))
+				{
+					pts[i] = n;
+				}
+			}
+			return pts;
+		}
+
 		// Marca en el VOD (solo funciona en directo).
 		public void CreateMarker(string description)
 		{
