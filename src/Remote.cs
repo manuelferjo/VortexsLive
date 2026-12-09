@@ -1116,6 +1116,7 @@ namespace StreamDelay
 			{
 				hlSlow = v != "0";
 			}
+			LoadValorantConfig(raw);
 		}
 
 		private void SaveRemoteConfig(List<string> lines)
@@ -1140,6 +1141,7 @@ namespace StreamDelay
 			lines.Add("hl_sound=" + (hlSound ? "1" : "0"));
 			lines.Add("hl_flash=" + (hlFlash ? "1" : "0"));
 			lines.Add("hl_slow=" + (hlSlow ? "1" : "0"));
+			SaveValorantConfig(lines);
 		}
 	}
 }

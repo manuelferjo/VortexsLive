@@ -24,6 +24,17 @@ Novedades de la 4.37
   moderar desde otros programas).
 - Overlays -> Alertas -> "Probar una alerta" deja elegir plataforma y
   tipo: follow de TikTok, sub de Kick, raid de Twitch, Super Chat...
+- VALORANT en Twitch (Ajustes -> Opciones -> "VALORANT: predicciones y
+  marcas en Twitch"):
+  * Predicción "¿Ganamos esta partida?" automática: se abre al entrar
+    en selección de agente y se resuelve sola al acabar, cuando el
+    público ve el final (con el delay). Esquivada = cancelada. Si no
+    está claro quién ganó (rendición), te avisa para hacerlo a mano.
+  * Marcas en el VOD al empezar y acabar cada partida (con el mapa y
+    el resultado), para encontrar cada partida al momento.
+  Lee la partida del cliente de Riot de tu PC (solo lectura). Necesita
+  Twitch conectado; si lo conectaste antes de la 4.37, conéctalo otra
+  vez una vez para dar el permiso de predicciones.
 
 Novedades de la 4.36
 - Apagar el PC con Vortexs Live abierto ya no hace perder las cuentas

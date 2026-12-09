@@ -9,7 +9,7 @@ namespace StreamDelay
 {
 	internal class TwitchPlatform : Platform
 	{
-		private const string Scopes = "channel:manage:broadcast moderator:read:followers user:write:chat moderator:manage:chat_messages moderator:manage:banned_users moderator:manage:chat_settings user:read:emotes channel:read:redemptions channel:manage:vips channel:manage:moderators";
+		private const string Scopes = "channel:manage:broadcast moderator:read:followers user:write:chat moderator:manage:chat_messages moderator:manage:banned_users moderator:manage:chat_settings user:read:emotes channel:read:redemptions channel:manage:vips channel:manage:moderators channel:manage:predictions";
 
 		public static string IdBase = "https://id.twitch.tv";
 
@@ -157,6 +157,73 @@ namespace StreamDelay
 				throw new ApiException(404, "el canal \"" + channelLogin + "\" no existe");
 			}
 			return Http.Str(list[0], "id");
+		}
+
+		// ---------- VALORANT: predicciones y marcas en el VOD ----------
+
+		// Abre una predicción de dos opciones. Devuelve { id, id de la opción 1, id de la opción 2 }.
+		public string[] CreatePrediction(string title, string yes, string no, int windowSeconds)
+		{
+			EnsureUser();
+			Dictionary<string, object> body = new Dictionary<string, object>
+			{
+				{ "broadcaster_id", userId },
+				{ "title", title },
+				{ "outcomes", new object[] { new Dictionary<string, object> { { "title", yes } }, new Dictionary<string, object> { { "title", no } } } },
+				{ "prediction_window", Math.Max(30, Math.Min(1800, windowSeconds)) }
+			};
+			Dictionary<string, object> d;
+			try
+			{
+				d = Api("POST", ApiBase + "/predictions", H(), body);
+			}
+			catch (ApiException ex)
+			{
+				if (ex.Status == 401)
+				{
+					throw new ApiException(401, "falta permiso de predicciones: vuelve a conectar Twitch");
+				}
+				throw;
+			}
+			List<Dictionary<string, object>> list = Http.Arr(d, "data");
+			if (list.Count == 0)
+			{
+				throw new ApiException(0, "Twitch no devolvió la predicción");
+			}
+			List<Dictionary<string, object>> outcomes = Http.Arr(list[0], "outcomes");
+			if (outcomes.Count < 2)
+			{
+				throw new ApiException(0, "Twitch no devolvió las opciones");
+			}
+			return new string[3] { Http.Str(list[0], "id"), Http.Str(outcomes[0], "id"), Http.Str(outcomes[1], "id") };
+		}
+
+		// status: "RESOLVED" (con la opción ganadora) o "CANCELED" (devuelve los puntos).
+		public void EndPrediction(string predictionId, string status, string winningOutcomeId)
+		{
+			EnsureUser();
+			Dictionary<string, object> body = new Dictionary<string, object>
+			{
+				{ "broadcaster_id", userId },
+				{ "id", predictionId },
+				{ "status", status }
+			};
+			if (status == "RESOLVED")
+			{
+				body["winning_outcome_id"] = winningOutcomeId;
+			}
+			Api("PATCH", ApiBase + "/predictions", H(), body);
+		}
+
+		// Marca en el VOD (solo funciona en directo).
+		public void CreateMarker(string description)
+		{
+			EnsureUser();
+			Api("POST", ApiBase + "/streams/markers", H(), new Dictionary<string, object>
+			{
+				{ "user_id", userId },
+				{ "description", (description.Length > 140) ? description.Substring(0, 140) : description }
+			});
 		}
 
 		public void SendChat(string channelLogin, string text)
