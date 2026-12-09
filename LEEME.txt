@@ -39,8 +39,9 @@ Novedades de la 4.37
   * Predicción "¿Ganamos esta partida?" automática: se abre cuando la
     partida empieza de verdad (no en selección de agente, por si se
     esquiva o cambia el mapa) y se resuelve sola al acabar, cuando el
-    público ve el final (con el delay). Con empate (prórroga) o remake
-    se cancela y se devuelven los puntos. Si no está claro quién ganó
+    público ve el final (con el delay). Con empate (prórroga), remake
+    o si nadie apostó a una de las opciones, se cancela y se devuelven
+    los puntos. Si no está claro quién ganó
     (rendición), te avisa para hacerlo a mano.
   * Marcas en el VOD al empezar y acabar cada partida (con el mapa y
     el resultado), para encontrar cada partida al momento.

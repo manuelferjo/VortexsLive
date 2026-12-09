@@ -280,8 +280,20 @@ namespace StreamDelay
 			// Se resuelve cuando el público ve el final (con el delay), no antes.
 			AfterDelay(delegate
 			{
-				TwitchInBackground("predicción", delegate { twitch.EndPrediction(pred[0], "RESOLVED", winner); });
-				AppendLog("VALORANT: predicción resuelta: " + ((result == "win") ? "«Sí, ganamos»" : "«No, perdemos»") + " (" + score + ").");
+				TwitchInBackground("predicción", delegate
+				{
+					// Si nadie apostó a una de las dos opciones, no hay a quién quitar ni dar puntos:
+					// se cancela y se devuelven.
+					long[] pts = twitch.PredictionPoints(pred[0]);
+					if (pts[0] == 0 || pts[1] == 0)
+					{
+						twitch.EndPrediction(pred[0], "CANCELED", null);
+						LogLater("VALORANT: nadie apostó a una de las opciones: predicción cancelada, se devuelven los puntos (" + score + ").");
+						return;
+					}
+					twitch.EndPrediction(pred[0], "RESOLVED", winner);
+					LogLater("VALORANT: predicción resuelta: " + ((result == "win") ? "«Sí, ganamos»" : "«No, perdemos»") + " (" + score + ").");
+				});
 			});
 		}
 
@@ -414,7 +426,7 @@ namespace StreamDelay
 			Place(card, tm, 18f, 150f, 384f, 28f);
 			Box(card, 20f, 184f, 380f, 176f, delegate(Graphics g, Rectangle r)
 			{
-				Theme.DrawWrapped(g, "La predicción se abre cuando la partida empieza de verdad (no en selección de agente, por si se esquiva o cambia el mapa) y se resuelve sola al acabar, cuando el público ve el final (con el delay). Si hay empate o remake se cancela y se devuelven los puntos; si no está claro quién ganó (rendición) te avisa para que la resuelvas tú. Solo en competitivo, sin clasificar, Premier, Swiftplay y Spike Rush. Tus marcas (las automáticas y las de Ctrl+Alt+M) salen en Twitch en el Productor de vídeo, al abrir el VOD, y también se guardan en «Ver mis marcas». Si conectaste Twitch antes de la 4.37, vuelve a conectarlo una vez para dar el permiso de predicciones.", Theme.Body(8f), Theme.Muted, r);
+				Theme.DrawWrapped(g, "La predicción se abre cuando la partida empieza de verdad (no en selección de agente, por si se esquiva o cambia el mapa) y se resuelve sola al acabar, cuando el público ve el final (con el delay). Si hay empate o remake, o nadie apostó a una de las opciones, se cancela y se devuelven los puntos; si no está claro quién ganó (rendición) te avisa para que la resuelvas tú. Solo en competitivo, sin clasificar, Premier, Swiftplay y Spike Rush. Tus marcas (las automáticas y las de Ctrl+Alt+M) salen en Twitch en el Productor de vídeo, al abrir el VOD, y también se guardan en «Ver mis marcas». Si conectaste Twitch antes de la 4.37, vuelve a conectarlo una vez para dar el permiso de predicciones.", Theme.Body(8f), Theme.Muted, r);
 			});
 			tp.CheckedChanged += delegate
 			{
