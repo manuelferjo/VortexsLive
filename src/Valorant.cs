@@ -105,17 +105,24 @@ namespace StreamDelay
 			}
 		}
 
-		// Ventana: sigue la partida (menú → selección → partida → menú).
+		// Lecturas seguidas fuera de partida (o sin poder leer): un fallo suelto o una reconexión no
+		// cuentan como fin de partida.
+		private int valOutCount;
+
+		// Ventana: sigue la partida. Solo cuenta cuando la partida EMPIEZA DE VERDAD (INGAME): en
+		// selección de agente aún se puede esquivar o cambiar de mapa, así que ahí no se hace nada.
 		private void ValorantStep(ValorantState st)
 		{
-			string loop = (st == null) ? "" : st.Loop;
-			if (st != null && (loop == "PREGAME" || loop == "INGAME"))
+			bool inGame = st != null && st.Loop == "INGAME";
+			if (inGame)
 			{
-				if (valLoop != "PREGAME" && valLoop != "INGAME")
+				valOutCount = 0;
+				if (valLoop != "INGAME")
 				{
 					valBestAlly = valBestEnemy = 0;
 					valMap = RiotLocal.MapName(st.Map);
 					valQueue = st.Queue;
+					valLoop = "INGAME";
 					ValorantMatchStart();
 				}
 				if (st.Map.Length > 0)
@@ -132,14 +139,24 @@ namespace StreamDelay
 					valBestAlly = st.Ally;
 					valBestEnemy = st.Enemy;
 				}
+				valLast = st;
+				return;
 			}
-			else if (valLoop == "PREGAME" || valLoop == "INGAME")
+			if (valLoop != "INGAME")
 			{
-				// Vuelta al menú (o el juego se cerró): fin de la partida. Si no pasó de la selección
-				// de agente, alguien la esquivó.
-				ValorantMatchEnd(valLoop == "PREGAME" || st == null && valBestAlly + valBestEnemy == 0);
+				valLast = st;
+				return;
 			}
-			valLoop = loop;
+			// En partida y ahora no: se espera a verlo 3 veces seguidas (9 s) si está en el menú, o
+			// 20 veces (1 min) si no se puede leer (juego cerrado o reiniciándose).
+			valOutCount++;
+			bool sure = (st != null && st.Loop == "MENUS") ? (valOutCount >= 3) : (valOutCount >= 20);
+			if (sure)
+			{
+				valLoop = "";
+				valOutCount = 0;
+				ValorantMatchEnd();
+			}
 			valLast = st;
 		}
 
@@ -198,7 +215,7 @@ namespace StreamDelay
 			}
 		}
 
-		private void ValorantMatchEnd(bool dodged)
+		private void ValorantMatchEnd()
 		{
 			int a = valBestAlly;
 			int e = valBestEnemy;
@@ -208,18 +225,18 @@ namespace StreamDelay
 			string result = "";
 			int hi = Math.Max(a, e);
 			int diff = Math.Abs(a - e);
-			if (!dodged && target > 0 && hi >= target && diff >= 1 && (valQueue != "competitive" || hi == target || diff >= 2))
+			if (target > 0 && hi >= target && diff >= 1 && (valQueue != "competitive" || hi == target || diff >= 2))
 			{
 				result = (a > e) ? "win" : "loss";
 			}
 			string score = a + "-" + e;
-			AppendLog("VALORANT: fin de partida (" + MapText + ", " + (dodged ? "esquivada" : score) + ").");
+			AppendLog("VALORANT: fin de partida (" + MapText + ", " + score + ").");
 			if (!ValorantCanUseTwitch())
 			{
 				valPred = null;
 				return;
 			}
-			if (valMarkers && !dodged)
+			if (valMarkers)
 			{
 				string mark = "Fin de partida · " + MapText + " " + score + ((result == "win") ? " ✅" : ((result == "loss") ? " ❌" : ""));
 				AfterDelay(delegate { TwitchInBackground("marca", delegate { twitch.CreateMarker(mark); }); });
@@ -228,12 +245,6 @@ namespace StreamDelay
 			valPred = null;
 			if (pred == null)
 			{
-				return;
-			}
-			if (dodged)
-			{
-				TwitchInBackground("predicción", delegate { twitch.EndPrediction(pred[0], "CANCELED", null); });
-				AppendLog("VALORANT: partida esquivada, predicción cancelada (se devuelven los puntos).");
 				return;
 			}
 			if (result.Length == 0)
@@ -249,6 +260,54 @@ namespace StreamDelay
 				TwitchInBackground("predicción", delegate { twitch.EndPrediction(pred[0], "RESOLVED", winner); });
 				AppendLog("VALORANT: predicción resuelta: " + ((result == "win") ? "«Sí, ganamos»" : "«No, perdemos»") + " (" + score + ").");
 			});
+		}
+
+		// Marca manual (Ctrl+Alt+M, Mando o Stream Deck): una marca en el VOD de Twitch en el momento
+		// de la jugada. Como el público va con el delay, se crea cuando ese momento sale en el
+		// directo, y unos segundos antes de que pulses (la jugada suele ser justo antes).
+		private const int MarkLeadMs = 15000;
+
+		private string MarkMoment(string from)
+		{
+			if (!engine.OutputActive)
+			{
+				AppendLog("Marca: solo se puede marcar en directo.");
+				return "Solo en directo";
+			}
+			if (!twitch.Connected)
+			{
+				AppendLog("Marca: conecta Twitch en Directo → Título y categoría para poder marcar jugadas.");
+				Toast("Conecta Twitch (Directo → Título y categoría) para marcar jugadas.", "warn");
+				return "Conecta Twitch";
+			}
+			string what = "Jugada";
+			if (valLoop == "INGAME")
+			{
+				what += " · " + MapText + " " + valBestAlly + "-" + valBestEnemy;
+			}
+			string desc = what + " (" + DateTime.Now.ToString("HH:mm:ss") + ")";
+			int wait = Math.Max(0, engine.CurrentDelayMs - MarkLeadMs);
+			System.Action make = delegate
+			{
+				TwitchInBackground("marca", delegate
+				{
+					twitch.CreateMarker(desc);
+					LogLater("Marca puesta en el VOD de Twitch: " + desc + ".");
+				});
+			};
+			if (wait < 500)
+			{
+				make();
+			}
+			else
+			{
+				System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = wait };
+				t.Tick += delegate { t.Stop(); t.Dispose(); make(); };
+				t.Start();
+			}
+			AppendLog(from + ": jugada marcada (sale en el VOD de Twitch" + ((wait >= 500) ? (" cuando el directo llegue a ese momento, en " + (wait / 1000) + " s") : "") + ").");
+			Toast("📍 Jugada marcada", "info");
+			return "Jugada marcada";
 		}
 
 		// Espera lo que dura el delay ahora mismo (lo que tarda el público en verlo).
@@ -306,7 +365,7 @@ namespace StreamDelay
 			Place(card, tm, 18f, 150f, 384f, 28f);
 			Box(card, 20f, 184f, 380f, 116f, delegate(Graphics g, Rectangle r)
 			{
-				Theme.DrawWrapped(g, "La predicción se abre al entrar en selección de agente y se resuelve sola al acabar, cuando el público ve el final (con el delay). Si la partida se esquiva se cancela, y si no está claro quién ganó (rendición) te avisa para que la resuelvas tú. Solo en competitivo, sin clasificar, Premier, Swiftplay y Spike Rush. Si conectaste Twitch antes de la 4.37, vuelve a conectarlo una vez para dar el permiso de predicciones.", Theme.Body(8f), Theme.Muted, r);
+				Theme.DrawWrapped(g, "La predicción se abre cuando la partida empieza de verdad (no en selección de agente, por si se esquiva o cambia el mapa) y se resuelve sola al acabar, cuando el público ve el final (con el delay). Si no está claro quién ganó (rendición) te avisa para que la resuelvas tú. Solo en competitivo, sin clasificar, Premier, Swiftplay y Spike Rush. Si conectaste Twitch antes de la 4.37, vuelve a conectarlo una vez para dar el permiso de predicciones.", Theme.Body(8f), Theme.Muted, r);
 			});
 			tp.CheckedChanged += delegate
 			{

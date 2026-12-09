@@ -24,12 +24,18 @@ Novedades de la 4.37
   moderar desde otros programas).
 - Overlays -> Alertas -> "Probar una alerta" deja elegir plataforma y
   tipo: follow de TikTok, sub de Kick, raid de Twitch, Super Chat...
+- Marcar jugadas: pulsa Ctrl+Alt+M (o "Marcar jugada" en el Mando o
+  en el Stream Deck) y queda una marca en el VOD de Twitch en ese
+  momento (unos segundos antes, que es cuando suele ser la jugada).
+  Con delay, la marca se pone cuando el directo llega a ese momento.
+  Necesita Twitch conectado y estar en directo.
 - VALORANT en Twitch (Ajustes -> Opciones -> "VALORANT: predicciones y
   marcas en Twitch"):
-  * Predicción "¿Ganamos esta partida?" automática: se abre al entrar
-    en selección de agente y se resuelve sola al acabar, cuando el
-    público ve el final (con el delay). Esquivada = cancelada. Si no
-    está claro quién ganó (rendición), te avisa para hacerlo a mano.
+  * Predicción "¿Ganamos esta partida?" automática: se abre cuando la
+    partida empieza de verdad (no en selección de agente, por si se
+    esquiva o cambia el mapa) y se resuelve sola al acabar, cuando el
+    público ve el final (con el delay). Si no está claro quién ganó
+    (rendición), te avisa para hacerlo a mano.
   * Marcas en el VOD al empezar y acabar cada partida (con el mapa y
     el resultado), para encontrar cada partida al momento.
   Lee la partida del cliente de Riot de tu PC (solo lectura). Necesita
