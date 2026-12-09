@@ -372,3 +372,18 @@
  > @badges=;display-name=Fan2;id=s6;login=fan2;msg-id=sharedcha
   item {amount=null bd=null color="" data=null id="s5a" kind="other" p="twitch" parts=null roles=[] src="CanalAmigo" srci="https://static-cdn.jtvnw.net/x.png" t="ev" text="Generoso ha regalado suscripciones a: Uno, Dos" uid="34" user="Generoso"}
   item {amount=null bd=null color="" data=null id="s6" kind="other" p="twitch" parts=null roles=[] src="CanalAmigo" srci="https://static-cdn.jtvnw.net/x.png" t="ev" text="Fan2 subscribed." uid="35" user="Fan2"}
+== Follows y subs (formatos nuevos)
+ > {"messages":[{"type":"WebcastSocialMessage","data":{"action"
+  log: Chat de TikTok: conectado.
+  item {amount=null bd=null color=null data=[[twitch, error: canal suspendido o inexistente], [kick, conectado], [youtube, error: x], [tiktok, conectado], [follows, Twitch retiró el permiso de follows: vuelve a conectar Twitch], [streamelements, token incorrecto o caducado], [streamlabs, token incorrecto]] id=null kind=null p=null parts=null roles=null src=null srci=null t="status" text=null uid=null user=null}
+  item {amount=null bd=null color=null data=null id=null kind="follow" p="tiktok" parts=null roles=null src=null srci=null t="ev" text="PorAccion te sigue" uid=null user="PorAccion"}
+ > {"messages":[{"type":"follow","user":{"nickname":"Suelta"}},
+  item {amount=null bd=null color=null data=null id=null kind="follow" p="tiktok" parts=null roles=null src=null srci=null t="ev" text="Suelta te sigue" uid=null user="Suelta"}
+  item {amount=null bd=null color=null data=null id=null kind="sub" p="tiktok" parts=null roles=null src=null srci=null t="ev" text="SubSuelto se ha suscrito" uid=null user="SubSuelto"}
+  item {amount="💎 1" bd=null color=null data=null id=null kind="tiktokgift" p="tiktok" parts=null roles=null src=null srci=null t="ev" text="RegaloSuelto ha enviado Rosa" uid=null user="RegaloSuelto"}
+ > {"messages":[{"type":"WebcastSocialMessage","data":{"common"
+  log: TikTok: aviso no reconocido (pm_raro)
+ > {"event":"App\\Events\\ChannelSubscriptionEvent","data":{"us
+  item {amount=null bd=null color=null data=null id=null kind="sub" p="kick" parts=null roles=null src=null srci=null t="ev" text="sub3 lleva 2 meses suscrito" uid=null user="sub3"}
+ > {"event":"App\\Events\\FollowersUpdated","data":{"user":{"us
+  item {amount=null bd=null color=null data=null id=null kind="follow" p="kick" parts=null roles=null src=null srci=null t="ev" text="nuevo2 te sigue" uid=null user="nuevo2"}
