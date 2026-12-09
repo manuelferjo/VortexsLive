@@ -1013,7 +1013,7 @@ namespace StreamDelay
 		// «Acceder en segundo plano»).
 		private void StreamDeckDialog()
 		{
-			string[][] rows = new string[13][]
+			string[][] rows = new string[14][]
 			{
 				new string[2] { "Activar / quitar delay", "toggle" },
 				new string[2] { "Activar delay", "on" },
