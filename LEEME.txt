@@ -1,7 +1,15 @@
-VORTEXS LIVE 4.37 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.38 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.38
+- Predicción de VALORANT en el chat: cuando se abre, se resuelve o se
+  cancela, sale un aviso 🔮 en el chat conjunto y en su overlay de OBS
+  ("Predicción abierta: ¿Ganamos esta partida en Ascent?",
+  "Predicción: ¡Sí, ganamos! 13-9", "Predicción cancelada (remake)...").
+  Como el overlay va dentro del directo, el público lo ve con el delay,
+  justo cuando ve ese momento. Necesita el chat conjunto encendido.
 
 Novedades de la 4.37
 - Título de TikTok desde Vortexs Live. TikTok no deja cambiarlo desde

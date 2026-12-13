@@ -211,6 +211,7 @@ namespace StreamDelay
 					{
 						valPred = p;
 						AppendLog("VALORANT: predicción abierta («" + title + "», " + (window / 60) + " min para votar).");
+						PredictionToChat("Predicción abierta: " + title + " ¡Vota con tus puntos!", (window / 60) + " min");
 					});
 				});
 			}
@@ -259,42 +260,81 @@ namespace StreamDelay
 			{
 				return;
 			}
-			if (result == "draw" || result == "remake")
-			{
-				// Empate o remake: se cancela y Twitch devuelve los puntos a todos. También con el delay.
-				string why = (result == "draw") ? "empate" : "remake";
-				AfterDelay(delegate
-				{
-					TwitchInBackground("predicción", delegate { twitch.EndPrediction(pred[0], "CANCELED", null); });
-					AppendLog("VALORANT: " + why + " (" + score + "): predicción cancelada, se devuelven los puntos.");
-				});
-				return;
-			}
 			if (result.Length == 0)
 			{
 				AppendLog("VALORANT: no está claro quién ganó (" + score + ", ¿rendición?). Resuelve la predicción a mano en Twitch.");
 				Toast("Resuelve la predicción a mano en Twitch: no está claro quién ganó.", "warn");
 				return;
 			}
-			string winner = (result == "win") ? pred[1] : pred[2];
-			// Se resuelve cuando el público ve el final (con el delay), no antes.
-			AfterDelay(delegate
+			string res = result;
+			// Se decide ya (también si nadie apostó a una opción) y se cuenta en el chat ahora: el
+			// overlay del chat va dentro del directo, así que el público lo ve con el delay, justo
+			// cuando ve el final. La predicción de Twitch se cierra a la vez (después del delay).
+			ThreadPool.QueueUserWorkItem(delegate
 			{
-				TwitchInBackground("predicción", delegate
+				string action = "RESOLVED";
+				string why = "";
+				if (res == "draw" || res == "remake")
 				{
-					// Si nadie apostó a una de las dos opciones, no hay a quién quitar ni dar puntos:
-					// se cancela y se devuelven.
-					long[] pts = twitch.PredictionPoints(pred[0]);
-					if (pts[0] == 0 || pts[1] == 0)
+					action = "CANCELED";
+					why = (res == "draw") ? "empate" : "remake";
+				}
+				else
+				{
+					try
 					{
-						twitch.EndPrediction(pred[0], "CANCELED", null);
-						LogLater("VALORANT: nadie apostó a una de las opciones: predicción cancelada, se devuelven los puntos (" + score + ").");
-						return;
+						long[] pts = twitch.PredictionPoints(pred[0]);
+						if (pts[0] == 0 || pts[1] == 0)
+						{
+							action = "CANCELED";
+							why = (pts[0] == 0 && pts[1] == 0) ? "nadie apostó" : "solo se apostó a una opción";
+						}
 					}
-					twitch.EndPrediction(pred[0], "RESOLVED", winner);
-					LogLater("VALORANT: predicción resuelta: " + ((result == "win") ? "«Sí, ganamos»" : "«No, perdemos»") + " (" + score + ").");
-				});
+					catch (Exception ex)
+					{
+						LogLater("VALORANT: no se pudieron leer los puntos de la predicción: " + ex.Message);
+					}
+				}
+				string winner = (res == "win") ? pred[1] : pred[2];
+				string chat = (action == "CANCELED")
+					? ("Predicción cancelada (" + why + "): se devuelven los puntos")
+					: ((res == "win") ? "Predicción: ¡Sí, ganamos! " + score + " 🏆" : "Predicción: perdimos " + score + " 💀");
+				try
+				{
+					BeginInvoke((Action)delegate
+					{
+						PredictionToChat(chat, null);
+						AfterDelay(delegate
+						{
+							TwitchInBackground("predicción", delegate
+							{
+								twitch.EndPrediction(pred[0], action, (action == "RESOLVED") ? winner : null);
+								LogLater("VALORANT: " + ((action == "CANCELED") ? ("predicción cancelada (" + why + "), se devuelven los puntos") : ("predicción resuelta: " + ((res == "win") ? "«Sí, ganamos»" : "«No, perdemos»"))) + " (" + score + ").");
+							});
+						});
+					});
+				}
+				catch
+				{
+				}
 			});
+		}
+
+		// Aviso de la predicción en el chat conjunto (y en su overlay de OBS), si el chat está encendido.
+		private void PredictionToChat(string text, string amount)
+		{
+			ChatHub hub = chatHub;
+			if (hub == null)
+			{
+				return;
+			}
+			try
+			{
+				hub.Emit(new ChatItem { t = "ev", p = "twitch", kind = "prediction", user = "", text = text, amount = amount });
+			}
+			catch
+			{
+			}
 		}
 
 		// Marca manual (Ctrl+Alt+M, Mando o Stream Deck): una marca en el VOD de Twitch en el momento
