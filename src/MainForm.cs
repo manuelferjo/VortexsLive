@@ -131,7 +131,7 @@ namespace StreamDelay
 
 		// ---------- Constantes ----------
 
-		private const string Version = "4.37";
+		private const string Version = "4.38";
 
 		private const string TikTokName = "TikTok";
 
