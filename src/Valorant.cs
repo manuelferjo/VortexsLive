@@ -16,6 +16,11 @@ namespace StreamDelay
 		private bool valMarkers;
 		private int valPredWindow = 180;
 
+		// Road Dúo (vortexs.es): al empezar y acabar cada partida se avisa a esta dirección con la hora
+		// exacta y el delay de ese momento, para que los clips de los logros salgan en su sitio del VOD.
+		// Vacío = no se manda nada.
+		private string valRoadUrl = "";
+
 		private System.Threading.Timer valTimer;
 		private int valBusy;
 		private string valLoop = "";
@@ -40,6 +45,10 @@ namespace StreamDelay
 			{
 				valMarkers = v == "1";
 			}
+			if (raw.TryGetValue("val_road", out v))
+			{
+				valRoadUrl = (v ?? "").Trim();
+			}
 			int n;
 			if (raw.TryGetValue("val_predwin", out v) && int.TryParse(v, out n))
 			{
@@ -53,6 +62,7 @@ namespace StreamDelay
 			lines.Add("val_pred=" + (valPredict ? "1" : "0"));
 			lines.Add("val_mark=" + (valMarkers ? "1" : "0"));
 			lines.Add("val_predwin=" + valPredWindow);
+			lines.Add("val_road=" + valRoadUrl);
 		}
 
 		// Se mira el juego cada 3 s solo si alguna de las dos opciones está encendida.
@@ -62,7 +72,7 @@ namespace StreamDelay
 			{
 				return;
 			}
-			bool on = valPredict || valMarkers;
+			bool on = valPredict || valMarkers || valRoadUrl.Length > 0;
 			if (on && valTimer == null)
 			{
 				valTimer = new System.Threading.Timer(delegate { ValorantPoll(); }, null, 2000, 3000);
@@ -186,6 +196,7 @@ namespace StreamDelay
 		private void ValorantMatchStart()
 		{
 			AppendLog("VALORANT: empieza partida (" + MapText + ((valQueue.Length > 0) ? (", " + valQueue) : "") + ").");
+			RoadPing("inicio", "");
 			if (!ValorantCanUseTwitch())
 			{
 				return;
@@ -243,6 +254,7 @@ namespace StreamDelay
 			}
 			string score = a + "-" + e;
 			AppendLog("VALORANT: fin de partida (" + MapText + ", " + score + ").");
+			RoadPing("fin", score);
 			if (!ValorantCanUseTwitch())
 			{
 				valPred = null;
@@ -430,6 +442,39 @@ namespace StreamDelay
 			t.Start();
 		}
 
+		// Aviso al Road Dúo: hora real (UTC, en ms) en que el juego pasó a partida o volvió al menú, y el
+		// delay de ese momento (lo que tarda el público en verlo). Va en segundo plano y no reintenta.
+		private void RoadPing(string fase, string marcador)
+		{
+			string url = valRoadUrl;
+			if (url.Length == 0)
+			{
+				return;
+			}
+			long t = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+			int delay = engine.CurrentDelayMs;
+			bool vivo = engine.OutputActive;
+			string full = url + ((url.IndexOf('?') >= 0) ? "&" : "?") + "evento=partida&fase=" + fase + "&t=" + t + "&delay=" + delay
+				+ "&vivo=" + (vivo ? "1" : "0") + "&mapa=" + Uri.EscapeDataString(valMap) + "&cola=" + Uri.EscapeDataString(valQueue)
+				+ "&marcador=" + Uri.EscapeDataString(marcador);
+			ThreadPool.QueueUserWorkItem(delegate
+			{
+				try
+				{
+					System.Net.HttpWebRequest req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(full);
+					req.Timeout = 8000;
+					req.UserAgent = "VortexsLive/" + Version;
+					using (System.Net.WebResponse resp = req.GetResponse())
+					{
+					}
+				}
+				catch (Exception ex)
+				{
+					LogLater("VALORANT: no se pudo avisar al Road Dúo: " + ex.Message);
+				}
+			});
+		}
+
 		// Llamada a Twitch sin bloquear la ventana; si falla, se apunta en el Registro.
 		private void TwitchInBackground(string what, Action call)
 		{
@@ -449,7 +494,7 @@ namespace StreamDelay
 		// Ventana de opciones (Ajustes → Opciones → VALORANT).
 		private void ValorantDialog()
 		{
-			Form f = DarkForm("VALORANT en Twitch", 460, 480);
+			Form f = DarkForm("VALORANT en Twitch", 460, 560);
 			Card card = new Card
 			{
 				Title = "Predicciones y marcas",
@@ -480,8 +525,18 @@ namespace StreamDelay
 				UpdateValorantWatch();
 				SaveConfig();
 			};
+			Label(f, "AVISAR DE CADA PARTIDA A (ROAD DÚO, OPCIONAL)", 22f, 398f, 416f);
+			Field road = new Field();
+			road.Box.Text = valRoadUrl;
+			Place(f, road, 20f, 416f, 420f, 34f);
+			road.Box.TextChanged += delegate
+			{
+				valRoadUrl = road.Box.Text.Trim();
+				UpdateValorantWatch();
+				SaveConfig();
+			};
 			VButton marks = new VButton { Kind = ButtonKind.Ghost, Text = "Ver mis marcas", FontSize = 9f };
-			Place(f, marks, 20f, 402f, 200f, 36f);
+			Place(f, marks, 20f, 482f, 200f, 36f);
 			marks.Click += delegate
 			{
 				try
@@ -500,7 +555,7 @@ namespace StreamDelay
 				}
 			};
 			VButton close = new VButton { Kind = ButtonKind.Primary, Text = "Listo", FontSize = 9f };
-			Place(f, close, 300f, 402f, 140f, 36f);
+			Place(f, close, 300f, 482f, 140f, 36f);
 			close.Click += delegate { f.Close(); };
 			f.ShowDialog(this);
 		}
