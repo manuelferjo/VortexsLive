@@ -1,7 +1,15 @@
-VORTEXS LIVE 4.38 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.39 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.39
+- VALORANT: en Ajustes -> Opciones -> VALORANT hay un campo nuevo,
+  "Avisar de cada partida a". Si pones ahí una dirección (por ejemplo
+  la que te da la web del Road Dúo), Vortexs Live la avisa al empezar y
+  al acabar cada partida con la hora exacta y el delay de ese momento.
+  Así los clips automáticos de esa web salen justo en la jugada. Vacío
+  = no se manda nada.
 
 Novedades de la 4.38
 - Predicción de VALORANT en el chat: cuando se abre, se resuelve o se
