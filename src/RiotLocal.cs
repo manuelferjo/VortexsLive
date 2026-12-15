@@ -200,7 +200,14 @@ namespace StreamDelay
 				case "juliett": return "Sunset";
 				case "infinity": return "Abyss";
 				case "rook": return "Corrode";
+				case "plummet": return "Summit";
 				case "range": return "Campo de tiro";
+				// Mapas de Duelo por equipos
+				case "hurm_alley": return "District";
+				case "hurm_yard": return "Piazza";
+				case "hurm_bowl": return "Kasbah";
+				case "hurm_helix": return "Drift";
+				case "hurm_hightide": return "Glitz";
 				default: return raw;
 			}
 		}

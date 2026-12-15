@@ -10,6 +10,10 @@ Novedades de la 4.40
   cerrarse la votación se esconde y, al acabar la partida, vuelve 25 s
   con el resultado: quién ganó y cuántos puntos había en juego (o si
   se canceló y por qué). Necesita el chat conjunto encendido.
+- VALORANT: la predicción ("¿Ganamos esta partida en Summit?"), las
+  marcas y los avisos ponían "Plummet" (el nombre interno del mapa)
+  en vez de "Summit". Ya sale bien, y también los mapas del Duelo por
+  equipos (District, Piazza, Kasbah, Drift y Glitz).
 
 Novedades de la 4.39
 - VALORANT: en Ajustes -> Opciones -> VALORANT hay un campo nuevo,
