@@ -343,11 +343,6 @@ namespace StreamDelay
 		private string predCardTitle = "";
 		private long predCardEnds;
 
-		private static long NowMs()
-		{
-			return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
-		}
-
 		private void PredictionCard(Dictionary<string, object> data)
 		{
 			ChatHub hub = chatHub;
