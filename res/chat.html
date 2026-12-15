@@ -157,6 +157,24 @@
   #shared { display: none; padding: 5px 10px; font-size: 12px; color: #d4c2ff; background: rgba(145,71,255,.12); border-bottom: 1px solid rgba(145,71,255,.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #shared.on { display: block; }
   body.overlay #shared { display: none !important; }
+  /* Predicción de Twitch (VALORANT): puntos al momento mientras se vota y luego el resultado */
+  #predcard { display: none; flex: none; margin: 8px 10px 4px; padding: 10px 12px; border-radius: 12px; background: rgba(20,17,30,.92); border: 1px solid rgba(192,154,253,.45); box-shadow: 0 4px 18px rgba(0,0,0,.35); }
+  #predcard.show { display: block; animation: predIn .35s ease-out; }
+  @keyframes predIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  body.overlay #predcard.show { margin-top: auto; }
+  body.overlay #predcard.show + #list { margin-top: 0; }
+  #predcard .ph { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  #predcard .ph .pt { flex: 1; min-width: 0; }
+  #predcard .ph .pc { flex: none; font-variant-numeric: tabular-nums; color: var(--yellow); }
+  #predcard .po { margin-top: 7px; }
+  #predcard .pl { display: flex; justify-content: space-between; gap: 8px; font-size: .88em; }
+  #predcard .pl b { font-variant-numeric: tabular-nums; }
+  #predcard .pb { height: 8px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 3px; }
+  #predcard .pb i { display: block; height: 100%; border-radius: 6px; transition: width .6s ease; }
+  #predcard .po.o0 .pb i { background: #5aa9ff; } #predcard .po.o1 .pb i { background: #ff6bd6; }
+  #predcard .po.win .pl { color: var(--yellow); }
+  #predcard .prf { margin-top: 7px; font-size: .85em; color: var(--muted); }
+  #predcard .prf b { color: var(--text); }
   /* Timeout arrastrando el nombre hacia la derecha: la barrita sale a la izquierda del mensaje. */
   .msg { position: relative; }
   body:not(.overlay):not(.nomod) .msg[data-mod] .name { touch-action: pan-y; user-select: none; cursor: grab; }
@@ -288,6 +306,7 @@
   <div id="pollstate"></div>
 </div>
 <div id="shared"></div>
+<div id="predcard"></div>
 <div id="list"><div id="empty">Esperando mensajes…<br><small>Activa el chat en Vortexs Live → pestaña Chat.</small></div></div>
 <div id="emo">
   <div id="emo-top"><input id="emo-q" type="text" placeholder="Buscar emote…" autocomplete="off"></div>
@@ -372,6 +391,8 @@
     '¿Seguro? Borrar todo': 'Sure? Clear everything',
     'No': 'Off',
     '🙈 Ocultar': '🙈 Hide',
+    'Predicción': 'Prediction', 'En juego': 'At stake', 'puntos': 'points', '¡Vota con tus puntos de canal!': 'Vote with your channel points!',
+    'Cancelada': 'Canceled', 'se devuelven los puntos': 'points refunded', 'Gana': 'Winner:', 'había en juego': 'points at stake were',
     '👤 Perfil de TikTok': '👤 TikTok profile',
     'TikTok no deja moderar desde otros programas: abre su perfil para silenciarle o bloquearle allí': "TikTok doesn't allow moderation from other programs: open their profile to mute or block them there",
     '🔇 No ver más': '🔇 Never show',
@@ -1357,6 +1378,43 @@
   };
   var featChip = document.getElementById('featchip');
   featChip.onclick = function () { modCall({ a: 'unfeature' }).catch(function () {}); };
+  // ---------- Predicción (tarjeta encima del chat) ----------
+  var predEl = document.getElementById('predcard'), predData = null, predTick = null;
+  function fmtPts(n) { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' M' : n >= 1e4 ? Math.round(n / 1e3) + ' mil' : n.toLocaleString(LANG === 'en' ? 'en-US' : 'es-ES'); }
+  function renderPred() {
+    var d = predData;
+    if (!d || d.state === 'hide' || (d.state === 'result' && d.until && Date.now() > d.until) || (d.state === 'open' && d.ends && Date.now() > d.ends + 3000)) {
+      predEl.className = ''; predEl.innerHTML = ''; if (predTick) { clearInterval(predTick); predTick = null; } return;
+    }
+    var opts = d.opts || [], total = 0;
+    opts.forEach(function (o) { total += +o.p || 0; });
+    var head;
+    if (d.state === 'open') {
+      var left = Math.max(0, Math.round(((d.ends || 0) - Date.now()) / 1000));
+      head = '<div class="ph"><span>🔮</span><span class="pt">' + esc(d.title || T('Predicción')) + '</span><span class="pc">' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) + '</span></div>';
+    } else {
+      head = '<div class="ph"><span>' + (d.canceled ? '↩️' : '🏆') + '</span><span class="pt">' + esc(d.title || T('Predicción')) + '</span></div>';
+    }
+    var body = '';
+    opts.forEach(function (o, i) {
+      var pct = total > 0 ? Math.round((+o.p || 0) * 100 / total) : 0;
+      var win = d.state === 'result' && !d.canceled && d.winner && o.t === d.winner;
+      body += '<div class="po o' + (i % 2) + (win ? ' win' : '') + '"><div class="pl"><span>' + (win ? '✅ ' : '') + esc(o.t) + '</span><span><b>' + fmtPts(o.p) + '</b> pts · ' + (+o.u || 0) + ' 👤 · ' + pct + '%</span></div><div class="pb"><i style="width:' + pct + '%"></i></div></div>';
+    });
+    var foot;
+    if (d.state === 'open') foot = T('En juego') + ': <b>' + fmtPts(total) + '</b> ' + T('puntos') + ' · ' + T('¡Vota con tus puntos de canal!');
+    else if (d.canceled) foot = T('Cancelada') + ' (' + esc(d.canceled) + '): ' + T('se devuelven los puntos') + ' · <b>' + fmtPts(d.total != null ? d.total : total) + '</b> pts';
+    else foot = T('Gana') + ' <b>' + esc(d.winner || '') + '</b> · ' + T('había en juego') + ' <b>' + fmtPts(d.total != null ? d.total : total) + '</b> ' + T('puntos');
+    predEl.innerHTML = head + body + '<div class="prf">' + foot + '</div>';
+    predEl.className = 'show';
+  }
+  function onPred(d) {
+    predData = d || null;
+    if (predTick) { clearInterval(predTick); predTick = null; }
+    renderPred();
+    if (predData && predData.state !== 'hide') predTick = setInterval(renderPred, 1000);
+  }
+
   function onPoll(d) { pollNow = d || null; if (d) pollOff = (d.now || Date.now()) - Date.now(); renderPollPanel(); }
   function onFeature(d) { featNow = d || null; featChip.hidden = !featNow; }
 
@@ -1396,6 +1454,7 @@
       else if (m.t === 'viewers') { viewers = m.data || {}; renderHeader(); }
       else if (m.t === 'status') { states = m.data || {}; renderHeader(); }
       else if (m.t === 'poll') onPoll(m.data);
+      else if (m.t === 'pred') onPred(m.data);
       else if (m.t === 'feature') onFeature(m.data);
     };
   }

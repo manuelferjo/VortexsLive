@@ -223,6 +223,7 @@ namespace StreamDelay
 						valPred = p;
 						AppendLog("VALORANT: predicción abierta («" + title + "», " + (window / 60) + " min para votar).");
 						PredictionToChat("Predicción abierta: " + title + " ¡Vota con tus puntos!", (window / 60) + " min");
+						StartPredictionCard(p[0], title, window);
 					});
 				});
 			}
@@ -308,6 +309,7 @@ namespace StreamDelay
 					}
 				}
 				string winner = (res == "win") ? pred[1] : pred[2];
+				SendPredictionResult(pred[0], (action == "CANCELED") ? null : winner, why);
 				string chat = (action == "CANCELED")
 					? ("Predicción cancelada (" + why + "): se devuelven los puntos")
 					: ((res == "win") ? "Predicción: ¡Sí, ganamos! " + score + " 🏆" : "Predicción: perdimos " + score + " 💀");
@@ -330,6 +332,146 @@ namespace StreamDelay
 				{
 				}
 			});
+		}
+
+		// ---------- Tarjeta de la predicción en el chat (y su overlay) ----------
+		// Mientras se vota se ve con los puntos de cada opción al momento; al cerrarse la votación se
+		// esconde; al acabar la partida vuelve con el resultado: puntos en juego y opción ganadora.
+
+		private System.Threading.Timer predCardTimer;
+		private string predCardId;
+		private string predCardTitle = "";
+		private long predCardEnds;
+
+		private static long NowMs()
+		{
+			return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+		}
+
+		private void PredictionCard(Dictionary<string, object> data)
+		{
+			ChatHub hub = chatHub;
+			if (hub == null)
+			{
+				return;
+			}
+			try
+			{
+				hub.Emit(new ChatItem { t = "pred", p = "twitch", data = data });
+			}
+			catch
+			{
+			}
+		}
+
+		private void StartPredictionCard(string id, string title, int windowSeconds)
+		{
+			StopPredictionCard();
+			predCardId = id;
+			predCardTitle = title;
+			predCardEnds = NowMs() + windowSeconds * 1000L;
+			PredictionCard(new Dictionary<string, object> { { "state", "open" }, { "title", title }, { "ends", predCardEnds }, { "opts", new object[0] } });
+			predCardTimer = new System.Threading.Timer(delegate { PredictionCardTick(); }, null, 1500, 4000);
+		}
+
+		private void StopPredictionCard()
+		{
+			System.Threading.Timer t = predCardTimer;
+			predCardTimer = null;
+			if (t != null)
+			{
+				t.Dispose();
+			}
+		}
+
+		private int predCardBusy;
+
+		// Cada 4 s mientras se vota: puntos al momento. Cuando Twitch cierra la votación, se esconde.
+		private void PredictionCardTick()
+		{
+			if (Interlocked.Exchange(ref predCardBusy, 1) == 1)
+			{
+				return;
+			}
+			try
+			{
+				string id = predCardId;
+				if (id == null)
+				{
+					return;
+				}
+				Dictionary<string, object> info = null;
+				try
+				{
+					info = twitch.PredictionInfo(id);
+				}
+				catch
+				{
+				}
+				string status = (info != null) ? Http.Str(info, "status") : "";
+				if (status == "ACTIVE" && NowMs() < predCardEnds + 5000)
+				{
+					PredictionCard(new Dictionary<string, object> { { "state", "open" }, { "title", predCardTitle }, { "ends", predCardEnds }, { "opts", info["opts"] } });
+				}
+				else if (status.Length > 0 || NowMs() > predCardEnds + 20000)
+				{
+					// Votación cerrada (o la predicción ya no existe): se esconde hasta el resultado.
+					PredictionCard(new Dictionary<string, object> { { "state", "hide" } });
+					StopPredictionCard();
+				}
+			}
+			finally
+			{
+				Interlocked.Exchange(ref predCardBusy, 0);
+			}
+		}
+
+		// Resultado (se llama desde un hilo aparte): puntos en juego y quién ganó, 25 s en pantalla.
+		// winnerId null = cancelada (why = el motivo).
+		private void SendPredictionResult(string id, string winnerId, string why)
+		{
+			StopPredictionCard();
+			predCardId = null;
+			object opts = new object[0];
+			long total = 0;
+			string winnerTitle = "";
+			try
+			{
+				Dictionary<string, object> info = twitch.PredictionInfo(id);
+				if (info != null)
+				{
+					opts = info["opts"];
+					foreach (object o in (List<object>)opts)
+					{
+						Dictionary<string, object> d = (Dictionary<string, object>)o;
+						total += (long)d["p"];
+						if (winnerId != null && (string)d["id"] == winnerId)
+						{
+							winnerTitle = (string)d["t"];
+						}
+					}
+				}
+			}
+			catch
+			{
+			}
+			Dictionary<string, object> data = new Dictionary<string, object>
+			{
+				{ "state", "result" },
+				{ "title", predCardTitle },
+				{ "opts", opts },
+				{ "total", total },
+				{ "until", NowMs() + 25000 }
+			};
+			if (winnerId == null)
+			{
+				data["canceled"] = why;
+			}
+			else
+			{
+				data["winner"] = winnerTitle;
+			}
+			PredictionCard(data);
 		}
 
 		// Aviso de la predicción en el chat conjunto (y en su overlay de OBS), si el chat está encendido.
