@@ -215,6 +215,28 @@ namespace StreamDelay
 			Api("PATCH", ApiBase + "/predictions", H(), body);
 		}
 
+		// Estado de una predicción: "status" (ACTIVE, LOCKED, RESOLVED, CANCELED) y por cada opción
+		// { título, puntos, personas }. null si Twitch no la devuelve.
+		public Dictionary<string, object> PredictionInfo(string predictionId)
+		{
+			EnsureUser();
+			List<Dictionary<string, object>> list = Http.Arr(Api("GET", ApiBase + "/predictions?broadcaster_id=" + userId + "&id=" + Uri.EscapeDataString(predictionId), H(), null), "data");
+			if (list.Count == 0)
+			{
+				return null;
+			}
+			List<object> opts = new List<object>();
+			foreach (Dictionary<string, object> o in Http.Arr(list[0], "outcomes"))
+			{
+				long pts;
+				long users;
+				long.TryParse(Http.Str(o, "channel_points"), out pts);
+				long.TryParse(Http.Str(o, "users"), out users);
+				opts.Add(new Dictionary<string, object> { { "t", Http.Str(o, "title") }, { "p", pts }, { "u", users }, { "id", Http.Str(o, "id") } });
+			}
+			return new Dictionary<string, object> { { "status", Http.Str(list[0], "status") }, { "opts", opts } };
+		}
+
 		// Puntos apostados a cada opción: { opción 1, opción 2 } (-1 si Twitch no lo dice).
 		public long[] PredictionPoints(string predictionId)
 		{

@@ -1,7 +1,15 @@
-VORTEXS LIVE 4.39 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.40 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.40
+- Predicción en directo en el chat: mientras se vota, sale una tarjeta
+  encima del chat (y en su overlay de OBS) con los puntos y las
+  personas de cada opción al momento y el tiempo que queda. Al
+  cerrarse la votación se esconde y, al acabar la partida, vuelve 25 s
+  con el resultado: quién ganó y cuántos puntos había en juego (o si
+  se canceló y por qué). Necesita el chat conjunto encendido.
 
 Novedades de la 4.39
 - VALORANT: en Ajustes -> Opciones -> VALORANT hay un campo nuevo,

@@ -290,7 +290,7 @@ namespace StreamDelay
 					// Chat borrado: las páginas que se abran después tampoco ven lo anterior.
 					recent.Clear();
 				}
-				else if (it.t == "feature" || it.t == "goal" || it.t == "poll")
+				else if (it.t == "feature" || it.t == "goal" || it.t == "poll" || it.t == "pred")
 				{
 					sticky[it.t] = text;
 				}
