@@ -131,7 +131,7 @@ namespace StreamDelay
 
 		// ---------- Constantes ----------
 
-		private const string Version = "4.40";
+		private const string Version = "4.41";
 
 		private const string TikTokName = "TikTok";
 
@@ -639,7 +639,7 @@ namespace StreamDelay
 			Place(this, tabs, 20f, 72f, 420f, 46f);
 			tabs.SelectedChanged += delegate
 			{
-				ShowPage(PageOfTab(tabs.Selected));
+				ShowPageSafe(PageOfTab(tabs.Selected));
 			};
 			BuildSubPickers();
 			BuildLive(pageTop);
@@ -738,6 +738,13 @@ namespace StreamDelay
 			BuildShortcuts();
 			BuildWizard();
 			ShowPage(PageLive);
+			if (!Program.Headless && Program.CaptureDir == null)
+			{
+				Shown += delegate
+				{
+					Watchdog.Start(this);
+				};
+			}
 			if (!wizardDone)
 			{
 				OpenWizard();
@@ -848,6 +855,44 @@ namespace StreamDelay
 			else
 			{
 				tabs.Selected = tab;
+			}
+		}
+
+		// Si algo falla al cambiar de pestaña, no se queda la pestaña anterior "congelada" encima:
+		// se quita la animación, se enseña la página sin ella y se apunta el motivo en el Registro.
+		private void ShowPageSafe(int page)
+		{
+			try
+			{
+				ShowPage(page);
+			}
+			catch (Exception ex)
+			{
+				try
+				{
+					if (trLayer != null)
+					{
+						trLayer.Visible = false;
+					}
+					for (int i = 0; i < pages.Length; i++)
+					{
+						foreach (Control c in pages[i])
+						{
+							c.Visible = false;
+						}
+					}
+					int p = PageAllowed(page) ? page : PageLocked;
+					foreach (Control c in pages[p])
+					{
+						c.Visible = true;
+					}
+					curPage = p;
+					ResumeLayout();
+				}
+				catch
+				{
+				}
+				AppendLog("Aviso: fallo al abrir la pestaña (" + ex.GetType().Name + ": " + ex.Message + "). Si se repite, manda esta línea a soporte.");
 			}
 		}
 

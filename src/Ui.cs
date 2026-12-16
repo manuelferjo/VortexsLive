@@ -227,9 +227,10 @@ namespace StreamDelay
 			float dt = (float)Math.Min(0.05, (now - uiLast).TotalSeconds);
 			uiLast = now;
 			bool more = false;
-			more |= TickToasts(dt);
-			more |= TickTransition(dt);
-			more |= TickHero(dt);
+			// Cada animación por separado: si una falla, las demás (y el cambio de pestaña) siguen.
+			try { more |= TickToasts(dt); } catch { }
+			try { more |= TickTransition(dt); } catch { if (trLayer != null) trLayer.Visible = false; }
+			try { more |= TickHero(dt); } catch { }
 			if (!more)
 			{
 				uiTimer.Stop();
@@ -488,6 +489,20 @@ namespace StreamDelay
 			{
 				return;
 			}
+			// Por si la animación no llega a terminar (temporizador parado, error al dibujar): en
+			// 1 s se quita la capa sí o sí, para no dejar la pestaña anterior pintada encima.
+			TransitionLayer layer = trLayer;
+			System.Windows.Forms.Timer guard = new System.Windows.Forms.Timer { Interval = 1000 };
+			guard.Tick += delegate
+			{
+				guard.Stop();
+				guard.Dispose();
+				if (layer.Visible && layer.T < 1f)
+				{
+					layer.Visible = false;
+				}
+			};
+			guard.Start();
 			trLayer.To = RenderPage(to);
 			if (trLayer.To == null)
 			{

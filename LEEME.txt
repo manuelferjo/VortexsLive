@@ -1,7 +1,15 @@
-VORTEXS LIVE 4.40 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.41 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.41
+- Si la ventana se queda congelada (No responde) más de 8 segundos,
+  Vortexs Live apunta qué estaba haciendo en
+  %APPDATA%\VortexsLive\congelado.txt. Si te pasa, manda ese archivo
+  a soporte y se podrá arreglar.
+- Cambiar de pestaña es más seguro: si algo falla al dibujarla, ya no
+  se queda la pestaña anterior pintada encima y el Registro dice por qué.
 
 Novedades de la 4.40
 - Predicción en directo en el chat: mientras se vota, sale una tarjeta
