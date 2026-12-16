@@ -1,7 +1,13 @@
-VORTEXS LIVE 4.41 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.42 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.42
+- El chat conjunto y su overlay bajan siempre solos al último mensaje,
+  también cuando sale la tarjeta de la predicción, cargan emotes o
+  llegan muchos mensajes seguidos. Solo se para si subes tú (rueda,
+  barra o dedo); al volver abajo del todo, sigue bajando solo.
 
 Novedades de la 4.41
 - Si la ventana se queda congelada (No responde) más de 8 segundos,
