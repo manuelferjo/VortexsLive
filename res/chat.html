@@ -512,12 +512,27 @@
   PL.forEach(function (p) { document.querySelector('#c-' + p + ' .pfi').innerHTML = ICONS[p]; });
 
   var list = document.getElementById('list'), empty = document.getElementById('empty'), more = document.getElementById('more');
-  var stick = true;
+  // Bajar solo al último mensaje: siempre, salvo que TÚ hayas subido (rueda, arrastrar la barra,
+  // dedo o teclado). Antes también se paraba cuando el chat cambiaba de tamaño solo (la tarjeta de
+  // la predicción, emotes o imágenes que terminan de cargar, muchos mensajes seguidos).
+  var stick = true, userTouch = 0;
+  function atBottom() { return list.scrollHeight - list.scrollTop - list.clientHeight < 40; }
+  function toBottom() { if (stick) { list.scrollTop = list.scrollHeight; more.style.display = 'none'; } }
+  function touched() { userTouch = Date.now(); }
+  list.addEventListener('wheel', function (e) { touched(); if (e.deltaY < 0) { stick = false; } }, { passive: true });
+  list.addEventListener('touchmove', touched, { passive: true });
+  list.addEventListener('mousedown', touched);
+  list.addEventListener('keydown', touched);
   list.addEventListener('scroll', function () {
-    stick = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
-    if (stick) more.style.display = 'none';
+    if (atBottom()) { stick = true; more.style.display = 'none'; }
+    else if (Date.now() - userTouch < 1500) stick = false;   // solo cuenta si lo has movido tú
+    else toBottom();                                         // se ha movido solo: vuelve abajo
   });
-  more.onclick = function () { list.scrollTop = list.scrollHeight; };
+  // Emotes, imágenes y la tarjeta de la predicción cambian la altura después de pintar el mensaje.
+  list.addEventListener('load', toBottom, true);
+  if (window.ResizeObserver) new ResizeObserver(toBottom).observe(list);
+  setInterval(function () { if (stick && !atBottom()) toBottom(); }, 400);
+  more.onclick = function () { stick = true; toBottom(); };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -585,7 +600,7 @@
     list.appendChild(el);
     while (list.children.length > MAX) list.removeChild(list.firstChild);
     if (fade > 0) setTimeout(function () { el.style.transition = 'opacity .6s'; el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 700); }, fade * 1000);
-    if (stick) list.scrollTop = list.scrollHeight; else more.style.display = 'block';
+    if (stick) toBottom(); else more.style.display = 'block';
   }
 
   function onMsg(m) {
@@ -1413,6 +1428,7 @@
     if (predTick) { clearInterval(predTick); predTick = null; }
     renderPred();
     if (predData && predData.state !== 'hide') predTick = setInterval(renderPred, 1000);
+    toBottom();
   }
 
   function onPoll(d) { pollNow = d || null; if (d) pollOff = (d.now || Date.now()) - Date.now(); renderPollPanel(); }
