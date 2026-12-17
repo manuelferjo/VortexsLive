@@ -67,7 +67,7 @@
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); flex: none; }
   .dot.ok { background: var(--green); } .dot.wait { background: var(--yellow); } .dot.err { background: var(--red); }
 
-  #list { flex: 1; overflow-y: auto; padding: 6px 10px 10px; scrollbar-width: thin; scrollbar-color: #33333d transparent; }
+  #list { flex: 1; min-height: 0; overflow-y: auto; overflow-anchor: none; padding: 6px 10px 10px; scrollbar-width: thin; scrollbar-color: #33333d transparent; }
   .msg { padding: 3px 4px; border-radius: 6px; word-wrap: break-word; overflow-wrap: anywhere; animation: in .18s ease-out; }
   .msg:hover { background: rgba(255,255,255,.03); }
   @keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -521,8 +521,12 @@
   function touched() { userTouch = Date.now(); }
   list.addEventListener('wheel', function (e) { touched(); if (e.deltaY < 0) { stick = false; } }, { passive: true });
   list.addEventListener('touchmove', touched, { passive: true });
-  list.addEventListener('mousedown', touched);
-  list.addEventListener('keydown', touched);
+  // Un clic en un mensaje (para moderar) no cuenta como subir: solo arrastrar la barra de desplazamiento.
+  list.addEventListener('mousedown', function (e) { if (e.offsetX >= list.clientWidth) touched(); });
+  list.addEventListener('keydown', function (e) { if (/^(ArrowUp|PageUp|Home)$/.test(e.key)) { touched(); stick = false; } });
+  // Docks de OBS en pestañas: al volver a verse, abajo del todo.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(toBottom, 50); });
+  window.addEventListener('resize', function () { setTimeout(toBottom, 50); });
   list.addEventListener('scroll', function () {
     if (atBottom()) { stick = true; more.style.display = 'none'; }
     else if (Date.now() - userTouch < 1500) stick = false;   // solo cuenta si lo has movido tú
