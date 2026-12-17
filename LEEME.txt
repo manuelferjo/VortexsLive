@@ -21,6 +21,9 @@ Novedades de la 4.43
 - Ajustes más sencillos: "Repetir lo último" y "Modo clásico con
   ffmpeg" están en Ajustes -> Opciones -> Opciones avanzadas.
 - Con Restream conectado, la fila de TikTok ya no copia el título.
+- El chat del dock de OBS baja siempre solo: pulsar un mensaje para
+  moderarlo ya no lo para; solo se para si subes con la rueda, la barra
+  o el teclado. Al volver a ver el dock o cambiar su tamaño, baja solo.
 - VALORANT, "Avisar de cada partida a": ahora también avisa al acabar
   cada ronda, para que los clips automáticos de esa web caigan justo
   en la jugada y puedan ser más cortos. Si lo tienes vacío, no cambia
