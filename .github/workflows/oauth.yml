@@ -17,7 +17,8 @@ jobs:
         id: ok
         env:
           T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: if [ -n "$T" ]; then echo "si=1" >> "$GITHUB_OUTPUT"; else echo "Faltan los secretos de Cloudflare: no se publica."; fi
+        run: |
+          if [ -n "$T" ]; then echo "si=1" >> "$GITHUB_OUTPUT"; else echo "Faltan los secretos de Cloudflare, no se publica."; fi
       - name: Publicar en Cloudflare
         if: steps.ok.outputs.si == '1'
         uses: cloudflare/wrangler-action@v3
