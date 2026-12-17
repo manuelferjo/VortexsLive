@@ -12,8 +12,9 @@ namespace StreamDelay
 	internal partial class MainForm
 	{
 		// Versión → cambios (de la más nueva a la más vieja).
-		private static readonly string[][] ReleaseNews = new string[18][]
+		private static readonly string[][] ReleaseNews = new string[19][]
 		{
+			new string[2] { "4.44", "• TikTok: se quita la opción de clave de Streamlabs. Al editar el destino de TikTok eliges entre Restream y TikTok LIVE Producer, y te explica dónde está la clave en cada caso." },
 			new string[2] { "4.43", "• Kick y Restream se conectan con un clic: ya no hace falta crearse una app de desarrollador (sigue pudiéndose usar la propia).\n• El programa pasa a llamarse VortexsLive.exe también en las instalaciones antiguas (StreamDelay.exe), con los mismos ajustes y accesos directos.\n• La predicción de VALORANT sobrevive a un reinicio o actualización en mitad de la partida.\n• Interfaz más legible: etiquetas más grandes y con más contraste, textos que ya no se cortan, el aviso de «delay apagado» bien visible, cambio de pestaña más rápido y sin animaciones si las tienes quitadas en Windows, y botones e interruptores que el Narrador de Windows lee.\n• Ajustes más sencillos: lo que casi nadie toca está en «Opciones avanzadas». Con Restream conectado ya no se copia el título de TikTok.\n• VALORANT: «Avisar de cada partida a» también avisa al acabar cada ronda, para que los clips automáticos caigan justo en la jugada." },
 			new string[2] { "4.42", "• El chat conjunto y su overlay bajan siempre solos al último mensaje, también cuando sale la tarjeta de la predicción, cargan emotes o llegan muchos mensajes seguidos. Solo se para si subes tú (rueda, barra o dedo); al volver abajo, sigue bajando solo." },
 			new string[2] { "4.41", "• Si la ventana se queda congelada, Vortexs Live apunta en %APPDATA%\\VortexsLive\\congelado.txt qué estaba haciendo, para poder arreglarlo.\n• Cambiar de pestaña es más seguro: si algo falla al dibujarla, ya no se queda la anterior pintada encima y el Registro dice el motivo." },
