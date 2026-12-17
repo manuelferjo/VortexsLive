@@ -499,15 +499,14 @@ namespace StreamDelay
 			if (isTikTok)
 			{
 				// TikTok: la clave puede venir de varios sitios. Cada uno explica dónde está.
-				string[] tkNotes = new string[3]
+				string[] tkNotes = new string[2]
 				{
 					"Restream: en restream.io → Stream settings / RTMP copia la Stream Key (no cambia) y pon de servidor rtmp://live.restream.io/live. Restream lo manda a TikTok, y Vortexs Live puede cambiar ahí el título.",
-					"TikTok LIVE Producer (livecenter.tiktok.com/producer): pon título, pulsa «Save & Go LIVE» y copia el «Server URL» y la «Stream Key». TikTok suele dar una clave nueva en cada directo.",
-					"Streamlabs: si Streamlabs te da un servidor y una clave para TikTok, cópialos aquí tal cual (servidor y clave). Suelen cambiar en cada directo: pégalos de nuevo antes de empezar."
+					"TikTok LIVE Producer (livecenter.tiktok.com/producer): pon título, pulsa «Save & Go LIVE» y copia el «Server URL» y la «Stream Key». TikTok suele dar una clave nueva en cada directo."
 				};
-				int pick = d.Server.Contains("restream") ? 0 : (d.Server.Contains("streamlabs") ? 2 : 1);
+				int pick = d.Server.Contains("restream") ? 0 : 1;
 				note = tkNotes[pick];
-				Choice(card, new string[3] { "Restream", "LIVE Producer", "Streamlabs" }, pick, 20f, 190f, 114f, delegate(int i)
+				Choice(card, new string[2] { "Restream", "TikTok LIVE Producer" }, pick, 20f, 190f, 176f, delegate(int i)
 				{
 					note = tkNotes[i];
 					if (i == 0 && srv.Box.Text.Trim().Length == 0)
