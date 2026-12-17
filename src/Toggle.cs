@@ -54,11 +54,6 @@ namespace StreamDelay
 			AccessibleRole = AccessibleRole.CheckButton;
 		}
 
-		protected override void OnTextChanged(EventArgs e)
-		{
-			AccessibleName = I18n.Tr(Text ?? "");
-			base.OnTextChanged(e);
-		}
 
 		// Los lectores de pantalla dicen si está activado o desactivado.
 		protected override AccessibleObject CreateAccessibilityInstance()
@@ -118,6 +113,7 @@ namespace StreamDelay
 
 		protected override void OnTextChanged(EventArgs e)
 		{
+			AccessibleName = I18n.Tr(Text ?? "");
 			Invalidate();
 			base.OnTextChanged(e);
 		}
