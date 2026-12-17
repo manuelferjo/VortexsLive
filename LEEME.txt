@@ -21,6 +21,10 @@ Novedades de la 4.43
 - Ajustes más sencillos: "Repetir lo último" y "Modo clásico con
   ffmpeg" están en Ajustes -> Opciones -> Opciones avanzadas.
 - Con Restream conectado, la fila de TikTok ya no copia el título.
+- TikTok con clave de Streamlabs: en Ajustes -> Destinos -> TikTok ->
+  Editar eliges de dónde sale la clave (Restream, TikTok LIVE Producer
+  o Streamlabs) y te dice dónde está. Con Streamlabs pegas el servidor
+  y la clave que te da (suelen cambiar en cada directo).
 - El chat del dock de OBS baja siempre solo: pulsar un mensaje para
   moderarlo ya no lo para; solo se para si subes con la rueda, la barra
   o el teclado. Al volver a ver el dock o cambiar su tamaño, baja solo.

@@ -451,7 +451,7 @@ namespace StreamDelay
 		{
 			// TikTok tiene además la opción de imagen vertical y el botón que configura Aitum Vertical.
 			bool isTikTok = d == dTikTok;
-			float extra = isTikTok ? 150f : 0f;
+			float extra = isTikTok ? 190f : 0f;
 			Form f = DarkForm("Destino: " + d.Name, 440, 392 + (int)extra);
 			string note = (d.IsTwitch ? "Con la Transmisión mejorada de OBS (servicio Twitch con servidor personalizado) la clave la pone OBS y puedes dejarla vacía." : ((d.Id == "kick") ? "Copia el \"Stream URL\" y la \"Stream Key\" de tu panel de Kick (Settings → Stream URL & Key)." : ((d.Id == "youtube") ? "Copia la clave de YouTube Studio → Emitir en directo → Configuración de la emisión." : ((d.Id == "tiktok") ? "Si tu cuenta de TikTok tiene clave de emisión, está en TikTok LIVE Producer (en la web): copia el \"Server URL\" y la \"Stream Key\". TikTok suele dar una clave nueva en cada directo." : "Cualquier plataforma que admita RTMP: copia su URL de servidor y su clave."))));
 			Card card = new Card
@@ -495,7 +495,30 @@ namespace StreamDelay
 				key.Box.UseSystemPasswordChar = !key.Box.UseSystemPasswordChar;
 				show.Text = (key.Box.UseSystemPasswordChar ? "Mostrar" : "Ocultar");
 			};
-			Box(card, 20f, 190f, 360f, 90f, delegate(Graphics g, Rectangle r)
+			float noteY = 190f;
+			if (isTikTok)
+			{
+				// TikTok: la clave puede venir de varios sitios. Cada uno explica dónde está.
+				string[] tkNotes = new string[3]
+				{
+					"Restream: en restream.io → Stream settings / RTMP copia la Stream Key (no cambia) y pon de servidor rtmp://live.restream.io/live. Restream lo manda a TikTok, y Vortexs Live puede cambiar ahí el título.",
+					"TikTok LIVE Producer (livecenter.tiktok.com/producer): pon título, pulsa «Save & Go LIVE» y copia el «Server URL» y la «Stream Key». TikTok suele dar una clave nueva en cada directo.",
+					"Streamlabs: si Streamlabs te da un servidor y una clave para TikTok, cópialos aquí tal cual (servidor y clave). Suelen cambiar en cada directo: pégalos de nuevo antes de empezar."
+				};
+				int pick = d.Server.Contains("restream") ? 0 : (d.Server.Contains("streamlabs") ? 2 : 1);
+				note = tkNotes[pick];
+				Choice(card, new string[3] { "Restream", "LIVE Producer", "Streamlabs" }, pick, 20f, 190f, 114f, delegate(int i)
+				{
+					note = tkNotes[i];
+					if (i == 0 && srv.Box.Text.Trim().Length == 0)
+					{
+						srv.Box.Text = "rtmp://live.restream.io/live";
+					}
+					card.Invalidate(true);
+				});
+				noteY = 230f;
+			}
+			Box(card, 20f, noteY, 360f, 90f, delegate(Graphics g, Rectangle r)
 			{
 				Theme.DrawWrapped(g, note + " La clave se guarda cifrada en VortexsLive.ini.", Theme.Body(8f), Theme.Muted, r);
 			});
@@ -508,14 +531,14 @@ namespace StreamDelay
 					Hint = "En Aitum Vertical: " + VerticalServer + " · clave tiktok",
 					Checked = tiktokVertical
 				};
-				Place(card, tVertical, 18f, 288f, 364f, 44f);
+				Place(card, tVertical, 18f, 328f, 364f, 44f);
 				VButton aitum = new VButton
 				{
 					Kind = ButtonKind.Ghost,
 					Text = "Configurar Aitum Vertical por mí",
 					FontSize = 9f
 				};
-				Place(card, aitum, 20f, 340f, 360f, 38f);
+				Place(card, aitum, 20f, 380f, 360f, 38f);
 				aitum.Click += delegate
 				{
 					bool ok;
@@ -532,7 +555,7 @@ namespace StreamDelay
 					Text = "Montar escena vertical (cámara arriba, juego abajo)",
 					FontSize = 9f
 				};
-				Place(card, scene, 20f, 386f, 360f, 38f);
+				Place(card, scene, 20f, 426f, 360f, 38f);
 				scene.Click += delegate
 				{
 					bool ok;
