@@ -93,13 +93,16 @@ namespace StreamDelay
 
 			// Recuadro de opciones.
 			Card optionsCard = new Card();
-			Place(this, optionsCard, 20f, y0, 420f, 178f, PageSettings);
+			Place(this, optionsCard, 20f, y0, 420f, 168f, PageSettings);
 			setCards = new Card[4] { destCard, obsCard, optionsCard, BuildAnnounce(y0) };
 			tgReplay = new Toggle
 			{
 				Text = "Al subir el delay, repetir lo último (si no, se congela)"
 			};
+			// Opciones que casi nadie toca: siguen existiendo (y guardándose) pero se cambian en
+			// "Opciones avanzadas", para que esta tarjeta quede sencilla.
 			Place(optionsCard, tgReplay, 18f, 10f, 384f, 28f);
+			tgReplay.Visible = false;
 			tgReplay.Checked = true;
 			tgReplay.CheckedChanged += delegate
 			{
@@ -114,7 +117,7 @@ namespace StreamDelay
 			{
 				Text = "Ventana siempre visible"
 			};
-			Place(optionsCard, tgTop, 18f, 40f, 384f, 28f);
+			Place(optionsCard, tgTop, 18f, 10f, 384f, 28f);
 			tgTop.CheckedChanged += delegate
 			{
 				base.TopMost = tgTop.Checked;
@@ -128,13 +131,14 @@ namespace StreamDelay
 				Text = "Modo clásico con ffmpeg (solo una calidad)"
 			};
 			Place(optionsCard, tgFfmpeg, 18f, 70f, 384f, 28f);
+			tgFfmpeg.Visible = false;
 			// Actualizaciones: se descargan e instalan solas (nunca en directo) y se usan al volver a abrir.
 			tgAutoUpdate = new Toggle
 			{
 				Text = "Instalar las actualizaciones solo (se usan al volver a abrir)",
 				Checked = autoUpdate
 			};
-			Place(optionsCard, tgAutoUpdate, 18f, 100f, 384f, 28f);
+			Place(optionsCard, tgAutoUpdate, 18f, 40f, 384f, 28f);
 			tgAutoUpdate.CheckedChanged += delegate
 			{
 				autoUpdate = tgAutoUpdate.Checked;
@@ -156,11 +160,68 @@ namespace StreamDelay
 				Text = "VALORANT: predicciones y marcas en Twitch",
 				FontSize = 9f
 			};
-			Place(optionsCard, btnValorant, 18f, 134f, 384f, 34f);
+			Place(optionsCard, btnValorant, 18f, 78f, 384f, 34f);
 			btnValorant.Click += delegate
 			{
 				ValorantDialog();
 			};
+			VButton btnAdvanced = new VButton
+			{
+				Kind = ButtonKind.Link,
+				Text = "Opciones avanzadas →",
+				FontSize = 8.5f
+			};
+			Place(optionsCard, btnAdvanced, 18f, 124f, 384f, 30f);
+			btnAdvanced.Click += delegate
+			{
+				AdvancedDialog();
+			};
+		}
+
+		// Opciones avanzadas: las que solo hacen falta en casos raros.
+		private void AdvancedDialog()
+		{
+			Form f = DarkForm("Opciones avanzadas", 460, 300);
+			Card card = new Card
+			{
+				Title = "Opciones avanzadas",
+				Subtitle = "Solo para casos concretos: si todo va bien, no hace falta tocarlas."
+			};
+			Place(f, card, 20f, 18f, 420f, 200f);
+			Toggle replay = new Toggle
+			{
+				Text = "Al subir el delay, repetir lo último",
+				Hint = "Si se apaga, la imagen se congela mientras crece el delay",
+				Checked = tgReplay.Checked
+			};
+			Place(card, replay, 18f, 60f, 384f, 44f);
+			replay.CheckedChanged += delegate
+			{
+				tgReplay.Checked = replay.Checked;
+			};
+			Toggle ffmpeg = new Toggle
+			{
+				Text = "Modo clásico con ffmpeg",
+				Hint = "Solo una calidad. Úsalo solo si soporte te lo pide",
+				Checked = tgFfmpeg.Checked
+			};
+			Place(card, ffmpeg, 18f, 114f, 384f, 44f);
+			ffmpeg.CheckedChanged += delegate
+			{
+				tgFfmpeg.Checked = ffmpeg.Checked;
+			};
+			VButton close = new VButton
+			{
+				Kind = ButtonKind.Primary,
+				Text = "Listo",
+				FontSize = 9f
+			};
+			Place(f, close, 300f, 236f, 140f, 36f);
+			close.Click += delegate
+			{
+				f.Close();
+			};
+			f.ShowDialog(this);
 		}
 
 		// Aplica el puerto escrito (1024–65535; si no es válido, vuelve al anterior).

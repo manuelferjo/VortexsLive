@@ -8,6 +8,7 @@ using System.Drawing.Text;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Windows.Forms;
 
 namespace StreamDelay
 {
@@ -29,9 +30,9 @@ namespace StreamDelay
 
 		public static readonly Color Text = Color.FromArgb(244, 244, 245);
 
-		public static readonly Color Muted = Color.FromArgb(178, 178, 188);
+		public static readonly Color Muted = Color.FromArgb(192, 192, 202);
 
-		public static readonly Color Dim = Color.FromArgb(134, 134, 146);
+		public static readonly Color Dim = Color.FromArgb(156, 156, 168);
 
 		public static readonly Color Violet = Color.FromArgb(192, 154, 253);
 
@@ -186,8 +187,55 @@ namespace StreamDelay
 			return Make("Plus Jakarta Sans", Math.Max(MinBody, size), FontStyle.Bold, "Segoe UI Semibold");
 		}
 
-		// Etiquetas en mayúsculas ("DELAY EN DIRECTO").
+		[System.Runtime.InteropServices.DllImport("user32.dll")]
+		private static extern bool SystemParametersInfo(uint action, uint param, ref bool value, uint winIni);
+
+		private static int animCache = -1;
+
+		private static DateTime animChecked;
+
+		// "Mostrar animaciones en Windows" (Configuración → Accesibilidad → Efectos visuales). Si está
+		// quitado, Vortexs Live tampoco anima los cambios de pestaña ni los avisos.
+		public static bool AnimationsOn
+		{
+			get
+			{
+				if (animCache < 0 || (DateTime.UtcNow - animChecked).TotalSeconds > 30)
+				{
+					bool on = true;
+					try
+					{
+						bool v = true;
+						if (SystemParametersInfo(0x1042, 0, ref v, 0)) // SPI_GETCLIENTAREAANIMATION
+						{
+							on = v;
+						}
+						on = on && SystemInformation.UIEffectsEnabled;
+					}
+					catch
+					{
+					}
+					animCache = on ? 1 : 0;
+					animChecked = DateTime.UtcNow;
+				}
+				return animCache == 1;
+			}
+		}
+
+		// Etiquetas en mayúsculas ("DELAY EN DIRECTO"). Las pequeñas (etiquetas) van en la letra normal
+		// seminegrita y un poco más grandes, que se leen mejor al lado del juego; la de máquina queda
+		// para cifras y textos más grandes.
 		public static Font Mono(float size)
+		{
+			if (size < 9f)
+			{
+				return Make("Plus Jakarta Sans SemiBold", Math.Max(MinBody, size + 0.75f), FontStyle.Regular, "Segoe UI Semibold");
+			}
+			return Make("JetBrains Mono Medium", Math.Max(MinMono, size), FontStyle.Regular, "Consolas");
+		}
+
+		// Cifras (segundos, espectadores) en la letra de máquina, a cualquier tamaño.
+		public static Font Digits(float size)
 		{
 			return Make("JetBrains Mono Medium", Math.Max(MinMono, size), FontStyle.Regular, "Consolas");
 		}
@@ -283,6 +331,16 @@ namespace StreamDelay
 					format.LineAlignment = v;
 					format.Trimming = StringTrimming.EllipsisCharacter;
 					format.FormatFlags = StringFormatFlags.NoWrap;
+					// Si no cabe, primero se encoge un poco (hasta un 80 %) antes de cortarlo con "…".
+					if (r.Width > 0f && s.Length > 0)
+					{
+						float w = g.MeasureString(s, f, PointF.Empty, StringFormat.GenericTypographic).Width;
+						if (w > r.Width)
+						{
+							float factor = Math.Max(0.8f, (float)Math.Floor(r.Width / w * 20f) / 20f); // en pasos de 5 % (cada tamaño se guarda en caché)
+							f = Smaller(f, factor);
+						}
+					}
 					g.DrawString(s, f, brush, r, format);
 				}
 			}

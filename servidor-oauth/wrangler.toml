@@ -1,0 +1,13 @@
+# Servidor de conexión de Vortexs Live (ver worker.js y LEEME.md).
+name = "vortexs-oauth"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Dirección fija: oauth.vortexs.es (el DNS de vortexs.es está en Cloudflare).
+routes = [
+  { pattern = "oauth.vortexs.es", custom_domain = true }
+]
+
+# Los secretos (KICK_CLIENT_ID, KICK_CLIENT_SECRET, RESTREAM_CLIENT_ID, RESTREAM_CLIENT_SECRET) NO van
+# aquí: se guardan como secretos de Cloudflare desde el flujo de GitHub (oauth.yml).

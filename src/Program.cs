@@ -150,6 +150,11 @@ namespace StreamDelay
 				ShowOtherInstance();
 				return;
 			}
+			// De StreamDelay.exe a VortexsLive.exe (una sola vez).
+			if (!Headless && CaptureDir == null && Rename.MigrateIfNeeded(args))
+			{
+				return;
+			}
 			Application.SetCompatibleTextRenderingDefault(false);
 			Theme.Init();
 			Application.Run(new MainForm());

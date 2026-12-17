@@ -461,7 +461,11 @@ namespace StreamDelay
 		{
 			if (i == 3)
 			{
-				CopyText(fldTitle.Box.Text.Trim(), chips[3], chips[3].Text);
+				// Con Restream conectado el título se cambia solo: no hace falta copiarlo.
+				if (!restream.Connected)
+				{
+					CopyText(fldTitle.Box.Text.Trim(), chips[3], chips[3].Text);
+				}
 				return;
 			}
 			Platform p = plats[i];
@@ -677,7 +681,14 @@ namespace StreamDelay
 			else if (p.Configured || SetupDialog(p))
 			{
 				SaveConfig();
+				bool viaProxy = p.UsesProxy;
 				LoginDialog(p);
+				// Con un clic (servidor de Vortexs Live) no ha funcionado: se ofrece la app propia.
+				if (viaProxy && !p.Connected && I18n.Show(this, "No se ha podido conectar " + p.Name + " con un clic.\n\n¿Quieres conectarlo con tu propia app de desarrollador de " + p.Name + "? (son 3 pasos)", p.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes && SetupDialog(p))
+				{
+					SaveConfig();
+					LoginDialog(p);
+				}
 			}
 		}
 

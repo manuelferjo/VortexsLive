@@ -208,7 +208,8 @@ namespace StreamDelay
 					return;
 				}
 				Theme.DrawText(g, "ÚLTIMO EVENTO", Theme.Mono(6.75f), Theme.Dim, new RectangleF(r.X, r.Y, r.Width, S(14f)), StringAlignment.Near, StringAlignment.Near);
-				Theme.DrawText(g, (lastLine.Length > 0) ? lastLine : "—", Theme.Body(8.25f), Theme.Muted, new RectangleF(r.X, r.Y + S(14f), r.Width, S(22f)), StringAlignment.Near, StringAlignment.Center);
+				// Hasta dos líneas, para que no se corte con "…".
+				Theme.DrawWrapped(g, (lastLine.Length > 0) ? lastLine : "—", Theme.Body(8f), Theme.Muted, new RectangleF(r.X, r.Y + S(14f), r.Width, r.Height - S(14f)));
 			}, PageLive);
 			footer.Cursor = Cursors.Hand;
 			footer.Click += delegate
@@ -269,8 +270,21 @@ namespace StreamDelay
 			Color c;
 			if (!enabled)
 			{
-				line = "DESACTIVADO · EL PÚBLICO VE EL DIRECTO SIN RETRASO";
-				c = Theme.Red;
+				// Lo más importante de la pantalla: una franja roja bien visible, no una línea pequeña.
+				RectangleF band = new RectangleF(left - 2f, S(62f), (float)r.Width - left - (float)S(16f), S(24f));
+				using (GraphicsPath path = Theme.Round(band, S(7f)))
+				{
+					using (SolidBrush fill = new SolidBrush(Color.FromArgb(46, Theme.Red)))
+					{
+						g.FillPath(fill, path);
+					}
+					using (Pen edge = new Pen(Color.FromArgb(120, Theme.Red)))
+					{
+						g.DrawPath(edge, path);
+					}
+				}
+				Theme.DrawText(g, "⚠ Delay apagado: el público ve el directo sin retraso", Theme.BodySemi(8.75f), Color.FromArgb(255, 150, 158), new RectangleF(band.X + S(10f), band.Y, band.Width - S(14f), band.Height), StringAlignment.Near, StringAlignment.Center);
+				return;
 			}
 			else if (engine.Replaying)
 			{

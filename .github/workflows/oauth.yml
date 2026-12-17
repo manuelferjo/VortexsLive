@@ -1,0 +1,37 @@
+# Publica el servidor de conexión (servidor-oauth/) en Cloudflare cuando cambia, o a mano.
+# Necesita estos secretos del repositorio (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID,
+#   KICK_CLIENT_ID, KICK_CLIENT_SECRET, RESTREAM_CLIENT_ID, RESTREAM_CLIENT_SECRET
+name: Servidor de conexión (Cloudflare)
+on:
+  push:
+    branches: [main]
+    paths: ['servidor-oauth/**', '.github/workflows/oauth.yml']
+  workflow_dispatch:
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar que están los secretos
+        id: ok
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: if [ -n "$T" ]; then echo "si=1" >> "$GITHUB_OUTPUT"; else echo "Faltan los secretos de Cloudflare: no se publica."; fi
+      - name: Publicar en Cloudflare
+        if: steps.ok.outputs.si == '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: servidor-oauth
+          secrets: |
+            KICK_CLIENT_ID
+            KICK_CLIENT_SECRET
+            RESTREAM_CLIENT_ID
+            RESTREAM_CLIENT_SECRET
+        env:
+          KICK_CLIENT_ID: ${{ secrets.KICK_CLIENT_ID }}
+          KICK_CLIENT_SECRET: ${{ secrets.KICK_CLIENT_SECRET }}
+          RESTREAM_CLIENT_ID: ${{ secrets.RESTREAM_CLIENT_ID }}
+          RESTREAM_CLIENT_SECRET: ${{ secrets.RESTREAM_CLIENT_SECRET }}

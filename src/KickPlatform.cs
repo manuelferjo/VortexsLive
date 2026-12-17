@@ -93,9 +93,17 @@ namespace StreamDelay
 				rng2.GetBytes(stateBytes);
 			}
 			string state = B64Url(stateBytes);
-			string url = IdBase + "/oauth/authorize?" + Http.Form("response_type", "code", "client_id", ClientId, "redirect_uri", RedirectUri, "scope", Scopes, "code_challenge", challenge, "code_challenge_method", "S256", "state", state);
+			string cid = UsesProxy ? ProxyClientId() : ClientId;
+			string url = IdBase + "/oauth/authorize?" + Http.Form("response_type", "code", "client_id", cid, "redirect_uri", RedirectUri, "scope", Scopes, "code_challenge", challenge, "code_challenge_method", "S256", "state", state);
 			string code = WaitForCode(ui, url, state, "Kick");
-			SetTokens(Http.Send("POST", IdBase + "/oauth/token", null, null, "application/x-www-form-urlencoded", Http.Form("grant_type", "authorization_code", "code", code, "client_id", ClientId, "client_secret", ClientSecret, "redirect_uri", RedirectUri, "code_verifier", verifier)));
+			if (UsesProxy)
+			{
+				SetTokens(ProxyToken(Http.Form("grant_type", "authorization_code", "code", code, "redirect_uri", RedirectUri, "code_verifier", verifier)));
+			}
+			else
+			{
+				SetTokens(Http.Send("POST", IdBase + "/oauth/token", null, null, "application/x-www-form-urlencoded", Http.Form("grant_type", "authorization_code", "code", code, "client_id", ClientId, "client_secret", ClientSecret, "redirect_uri", RedirectUri, "code_verifier", verifier)));
+			}
 			FinishLogin();
 		}
 
@@ -274,7 +282,17 @@ namespace StreamDelay
 
 		protected override void DoRefresh()
 		{
+			if (UsesProxy)
+			{
+				SetTokens(ProxyToken(Http.Form("grant_type", "refresh_token", "refresh_token", refresh)));
+				return;
+			}
 			SetTokens(Http.Send("POST", IdBase + "/oauth/token", null, null, "application/x-www-form-urlencoded", Http.Form("grant_type", "refresh_token", "refresh_token", refresh, "client_id", ClientId, "client_secret", ClientSecret)));
+		}
+
+		public override bool SupportsProxy
+		{
+			get { return true; }
 		}
 
 		// Nombre del canal (slug); si no lo hay, el nombre del usuario.
