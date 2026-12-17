@@ -116,6 +116,13 @@ jobs:
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "Las capturas no terminaron en 2 minutos" }
           Get-ChildItem capturas | ForEach-Object { "$($_.Name): $([math]::Round($_.Length / 1KB)) KB" }
 
+      - name: TEMPORAL trozos de capturas
+        shell: pwsh
+        run: |
+          foreach ($n in @('03-directo','06-chat','10-ajustes-1','11-ajustes-2','12-ajustes-3','05-titulo')) {
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes("capturas\$n.png"))
+            for ($i = 0; $i -lt $b.Length; $i += 3000) { "TROZO $n $i " + $b.Substring($i, [Math]::Min(3000, $b.Length - $i)) }
+          }
       - name: Guardar las capturas
         continue-on-error: true
         uses: actions/upload-artifact@v7
