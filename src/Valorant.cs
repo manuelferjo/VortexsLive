@@ -54,6 +54,7 @@ namespace StreamDelay
 			{
 				valPredWindow = Math.Max(30, Math.Min(1800, n));
 			}
+			RestorePredState();
 			UpdateValorantWatch();
 		}
 
@@ -133,7 +134,21 @@ namespace StreamDelay
 					valMap = RiotLocal.MapName(st.Map);
 					valQueue = st.Queue;
 					valLoop = "INGAME";
-					ValorantMatchStart();
+					if (valPredRestored)
+					{
+						// Vortexs Live se cerró en mitad de la partida: se sigue con la predicción que ya
+						// estaba abierta en vez de abrir otra.
+						valPredRestored = false;
+						AppendLog("VALORANT: predicción recuperada tras reiniciar Vortexs Live; se resolverá al acabar la partida.");
+						if (predCardEnds > NowMs())
+						{
+							ResumePredictionCard();
+						}
+					}
+					else
+					{
+						ValorantMatchStart();
+					}
 				}
 				if (st.Map.Length > 0)
 				{
@@ -154,6 +169,15 @@ namespace StreamDelay
 			}
 			if (valLoop != "INGAME")
 			{
+				if (valPredRestored && st != null && st.Loop == "MENUS")
+				{
+					// La partida acabó con Vortexs Live cerrado: no se sabe el resultado.
+					valPredRestored = false;
+					valPred = null;
+					ClearPredState();
+					AppendLog("VALORANT: la partida de la predicción acabó con Vortexs Live cerrado. Resuélvela a mano en Twitch.");
+					Toast("Resuelve la predicción a mano en Twitch: la partida acabó con Vortexs Live cerrado.", "warn");
+				}
 				valLast = st;
 				return;
 			}
@@ -224,6 +248,7 @@ namespace StreamDelay
 						AppendLog("VALORANT: predicción abierta («" + title + "», " + (window / 60) + " min para votar).");
 						PredictionToChat("Predicción abierta: " + title + " ¡Vota con tus puntos!", (window / 60) + " min");
 						StartPredictionCard(p[0], title, window);
+						SavePredState();
 					});
 				});
 			}
@@ -259,6 +284,7 @@ namespace StreamDelay
 			if (!ValorantCanUseTwitch())
 			{
 				valPred = null;
+				ClearPredState();
 				return;
 			}
 			if (valMarkers)
@@ -269,6 +295,7 @@ namespace StreamDelay
 			}
 			string[] pred = valPred;
 			valPred = null;
+			ClearPredState();
 			if (pred == null)
 			{
 				return;
@@ -467,6 +494,83 @@ namespace StreamDelay
 				data["winner"] = winnerTitle;
 			}
 			PredictionCard(data);
+		}
+
+		// ---------- La predicción sobrevive a un reinicio ----------
+		// Mientras está abierta se guarda en %APPDATA%\VortexsLive\prediccion.txt (id, opciones, título,
+		// fin de la votación y mapa). Al volver a abrir el programa (actualización, cierre, cuelgue) se
+		// recupera si es de las últimas 4 horas.
+
+		private bool valPredRestored;
+
+		private static string PredStateFile
+		{
+			get { return System.IO.Path.Combine(System.IO.Path.GetDirectoryName(DelayLog.FilePath), "prediccion.txt"); }
+		}
+
+		private void SavePredState()
+		{
+			try
+			{
+				string[] p = valPred;
+				if (p == null)
+				{
+					return;
+				}
+				System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(PredStateFile));
+				System.IO.File.WriteAllLines(PredStateFile, new string[] { NowMs().ToString(), p[0], p[1], p[2], predCardTitle.Replace("\n", " "), predCardEnds.ToString(), valMap }, System.Text.Encoding.UTF8);
+			}
+			catch
+			{
+			}
+		}
+
+		private void ClearPredState()
+		{
+			try
+			{
+				if (System.IO.File.Exists(PredStateFile))
+				{
+					System.IO.File.Delete(PredStateFile);
+				}
+			}
+			catch
+			{
+			}
+		}
+
+		private void RestorePredState()
+		{
+			try
+			{
+				if (!System.IO.File.Exists(PredStateFile))
+				{
+					return;
+				}
+				string[] l = System.IO.File.ReadAllLines(PredStateFile, System.Text.Encoding.UTF8);
+				long saved;
+				if (l.Length < 7 || !long.TryParse(l[0], out saved) || NowMs() - saved > 4L * 3600 * 1000)
+				{
+					ClearPredState();
+					return;
+				}
+				valPred = new string[3] { l[1], l[2], l[3] };
+				predCardTitle = l[4];
+				long.TryParse(l[5], out predCardEnds);
+				valMap = l[6];
+				valPredRestored = true;
+			}
+			catch
+			{
+			}
+		}
+
+		// Vuelve a enseñar los puntos al momento si la votación aún no se había cerrado.
+		private void ResumePredictionCard()
+		{
+			StopPredictionCard();
+			predCardId = valPred[0];
+			predCardTimer = new System.Threading.Timer(delegate { PredictionCardTick(); }, null, 1500, 4000);
 		}
 
 		// Aviso de la predicción en el chat conjunto (y en su overlay de OBS), si el chat está encendido.

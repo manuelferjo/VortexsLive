@@ -35,6 +35,11 @@ namespace StreamDelay
 			get { return true; }
 		}
 
+		public override bool SupportsProxy
+		{
+			get { return true; }
+		}
+
 		public override string ConsoleUrl
 		{
 			get { return "https://developers.restream.io/apps"; }
@@ -75,15 +80,18 @@ namespace StreamDelay
 				rng.GetBytes(stateBytes);
 			}
 			string state = Convert.ToBase64String(stateBytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-			string url = ApiBase + "/login?" + Http.Form("response_type", "code", "client_id", ClientId, "redirect_uri", RedirectUri, "scope", Scopes, "state", state);
+			string cid = UsesProxy ? ProxyClientId() : ClientId;
+			string url = ApiBase + "/login?" + Http.Form("response_type", "code", "client_id", cid, "redirect_uri", RedirectUri, "scope", Scopes, "state", state);
 			string code = KickPlatform.WaitForCode(ui, url, state, "Restream");
-			SetTokens(Normalize(Http.Send("POST", ApiBase + "/oauth/token", null, BasicAuth(), "application/x-www-form-urlencoded", Http.Form("grant_type", "authorization_code", "code", code, "redirect_uri", RedirectUri))));
+			string form = Http.Form("grant_type", "authorization_code", "code", code, "redirect_uri", RedirectUri);
+			SetTokens(Normalize(UsesProxy ? ProxyToken(form) : Http.Send("POST", ApiBase + "/oauth/token", null, BasicAuth(), "application/x-www-form-urlencoded", form)));
 			FinishLogin();
 		}
 
 		protected override void DoRefresh()
 		{
-			SetTokens(Normalize(Http.Send("POST", ApiBase + "/oauth/token", null, BasicAuth(), "application/x-www-form-urlencoded", Http.Form("grant_type", "refresh_token", "refresh_token", refresh))));
+			string form = Http.Form("grant_type", "refresh_token", "refresh_token", refresh);
+			SetTokens(Normalize(UsesProxy ? ProxyToken(form) : Http.Send("POST", ApiBase + "/oauth/token", null, BasicAuth(), "application/x-www-form-urlencoded", form)));
 		}
 
 		protected override void LoadAccount()

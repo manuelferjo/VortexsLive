@@ -1,7 +1,26 @@
-VORTEXS LIVE 4.42 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.43 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.43
+- Kick y Restream se conectan con un clic (Directo -> Título y
+  categoría -> Conectar): ya no hace falta crearse una app de
+  desarrollador. Quien ya tenga la suya, sigue usándola.
+- El programa pasa a llamarse VortexsLive.exe también en las
+  instalaciones que venían de StreamDelay: la primera vez que se abre
+  se copia con el nombre nuevo, con los mismos ajustes, y se cambian
+  los accesos directos del Escritorio, Inicio y barra de tareas.
+- La predicción de VALORANT sobrevive a un reinicio o a una
+  actualización en mitad de la partida: al volver a abrir se recupera
+  y se resuelve al acabar.
+- Interfaz más legible: etiquetas más grandes y con más contraste,
+  textos que ya no se cortan, aviso de "delay apagado" bien visible,
+  cambio de pestaña más rápido (y sin animaciones si las tienes
+  quitadas en Windows) y botones que el Narrador de Windows lee.
+- Ajustes más sencillos: "Repetir lo último" y "Modo clásico con
+  ffmpeg" están en Ajustes -> Opciones -> Opciones avanzadas.
+- Con Restream conectado, la fila de TikTok ya no copia el título.
 
 Novedades de la 4.42
 - El chat conjunto y su overlay bajan siempre solos al último mensaje,

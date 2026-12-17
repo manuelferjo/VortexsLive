@@ -52,11 +52,60 @@ namespace StreamDelay
 			}
 		}
 
-		// Tiene los datos de la app.
+		// ---------- Conectar con un clic (Kick y Restream) ----------
+		// Kick y Restream piden el "secreto" de una app de desarrollador para conectar. Para que nadie
+		// tenga que crearse una, el secreto de la app de Vortexs Live está en un pequeño servidor
+		// (servidor-oauth/, Cloudflare): la app le pasa el código de inicio de sesión y él lo cambia por
+		// los tokens. Quien prefiera su propia app puede seguir poniéndola (entonces se usa esa).
+		public static string OAuthProxy = "https://oauth.vortexs.es";
+
+		// Lo pone la plataforma si puede conectarse a través del servidor.
+		public virtual bool SupportsProxy
+		{
+			get { return false; }
+		}
+
+		// Con app propia (ClientId) no se usa el servidor.
+		public bool UsesProxy
+		{
+			get { return SupportsProxy && ClientId.Length == 0 && OAuthProxy.Length > 0; }
+		}
+
+		private static Dictionary<string, object> proxyConfig;
+
+		// Client ID público de la app de Vortexs Live en esa plataforma (lo da el servidor).
+		protected string ProxyClientId()
+		{
+			if (proxyConfig == null)
+			{
+				proxyConfig = Http.Send("GET", OAuthProxy + "/config", null, null, null, null) ?? new Dictionary<string, object>();
+			}
+			object o;
+			Dictionary<string, object> p = (proxyConfig.TryGetValue(Key, out o) ? (o as Dictionary<string, object>) : null);
+			string id = (p != null) ? Http.Str(p, "client_id") : "";
+			if (id.Length == 0)
+			{
+				proxyConfig = null;
+				throw new ApiException(0, "el servidor de conexión de Vortexs Live no está disponible ahora; prueba en un rato o usa tu propia app");
+			}
+			return id;
+		}
+
+		// Cambia el código (o la renovación) por tokens a través del servidor.
+		protected Dictionary<string, object> ProxyToken(string form)
+		{
+			return Http.Send("POST", OAuthProxy + "/token/" + Key, null, null, "application/x-www-form-urlencoded", form);
+		}
+
+		// Tiene los datos de la app (o puede usar la de Vortexs Live a través del servidor).
 		public bool Configured
 		{
 			get
 			{
+				if (UsesProxy)
+				{
+					return true;
+				}
 				if (ClientId.Length > 0)
 				{
 					if (NeedsSecret)

@@ -51,6 +51,39 @@ namespace StreamDelay
 		{
 			Cursor = Cursors.Hand;
 			base.TabStop = true;
+			AccessibleRole = AccessibleRole.CheckButton;
+		}
+
+
+		// Los lectores de pantalla dicen si está activado o desactivado.
+		protected override AccessibleObject CreateAccessibilityInstance()
+		{
+			return new ToggleAccessible(this);
+		}
+
+		private class ToggleAccessible : ControlAccessibleObject
+		{
+			private readonly Toggle owner;
+
+			public ToggleAccessible(Toggle t) : base(t)
+			{
+				owner = t;
+			}
+
+			public override AccessibleStates State
+			{
+				get { return base.State | (owner.Checked ? AccessibleStates.Checked : AccessibleStates.None); }
+			}
+
+			public override string DefaultAction
+			{
+				get { return owner.Checked ? I18n.Tr("Desactivar") : I18n.Tr("Activar"); }
+			}
+
+			public override void DoDefaultAction()
+			{
+				owner.Checked = !owner.Checked;
+			}
 		}
 
 		protected override void OnClick(EventArgs e)
@@ -80,6 +113,7 @@ namespace StreamDelay
 
 		protected override void OnTextChanged(EventArgs e)
 		{
+			AccessibleName = I18n.Tr(Text ?? "");
 			Invalidate();
 			base.OnTextChanged(e);
 		}

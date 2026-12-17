@@ -25,10 +25,13 @@ namespace StreamDelay
 		{
 			Cursor = Cursors.Hand;
 			base.TabStop = true;
+			AccessibleRole = AccessibleRole.PushButton;
 		}
 
 		protected override void OnTextChanged(EventArgs e)
 		{
+			// Para los lectores de pantalla (Narrador): el nombre del botón es su texto.
+			AccessibleName = I18n.Tr(Text ?? "");
 			Invalidate();
 			base.OnTextChanged(e);
 		}

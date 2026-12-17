@@ -455,7 +455,7 @@ namespace StreamDelay
 		// Se llama al principio de ShowPage (con la página de antes aún a la vista).
 		private Bitmap TransitionBegin(int from, int to)
 		{
-			if (!IsHandleCreated || !Visible || from < 0 || from == to || WindowState == FormWindowState.Minimized)
+			if (!IsHandleCreated || !Visible || from < 0 || from == to || WindowState == FormWindowState.Minimized || !Theme.AnimationsOn)
 			{
 				return null;
 			}
@@ -519,7 +519,7 @@ namespace StreamDelay
 			{
 				return false;
 			}
-			trLayer.T = Math.Min(1f, trLayer.T + dt / 0.2f);
+			trLayer.T = Math.Min(1f, trLayer.T + dt / 0.12f); // fundido corto: 120 ms
 			trLayer.Invalidate();
 			if (trLayer.T >= 1f)
 			{
@@ -966,7 +966,7 @@ namespace StreamDelay
 			GraphicsState st = g.Save();
 			g.TranslateTransform(cx, Height - Theme.S(12f));
 			g.RotateTransform(-90f);
-			Theme.DrawText(g, Open ? "OCULTAR PANEL" : "CHAT · VISTA PREVIA", Theme.Mono(6.5f), Theme.Mix(Theme.Muted, Theme.VioletLight, 0.5f * h), new RectangleF(0f, -Theme.S(8f), Height - Theme.S(40f), Theme.S(16f)), StringAlignment.Near, StringAlignment.Center);
+			Theme.DrawText(g, Open ? "CERRAR" : "VER CHAT Y OVERLAYS", Theme.Mono(6.5f), Theme.Mix(Theme.Muted, Theme.VioletLight, 0.5f * h), new RectangleF(0f, -Theme.S(8f), Height - Theme.S(40f), Theme.S(16f)), StringAlignment.Near, StringAlignment.Center);
 			g.Restore(st);
 		}
 	}
