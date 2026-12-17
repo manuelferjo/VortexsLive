@@ -21,6 +21,10 @@ Novedades de la 4.43
 - Ajustes más sencillos: "Repetir lo último" y "Modo clásico con
   ffmpeg" están en Ajustes -> Opciones -> Opciones avanzadas.
 - Con Restream conectado, la fila de TikTok ya no copia el título.
+- VALORANT, "Avisar de cada partida a": ahora también avisa al acabar
+  cada ronda, para que los clips automáticos de esa web caigan justo
+  en la jugada y puedan ser más cortos. Si lo tienes vacío, no cambia
+  nada.
 
 Novedades de la 4.42
 - El chat conjunto y su overlay bajan siempre solos al último mensaje,

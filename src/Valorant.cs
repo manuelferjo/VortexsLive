@@ -161,6 +161,13 @@ namespace StreamDelay
 				// El marcador solo sube: se guarda el más alto visto.
 				if (st.Ally + st.Enemy >= valBestAlly + valBestEnemy)
 				{
+					// Road Dúo: aviso al acabar cada ronda (sirve para que los clips caigan justo en la jugada).
+					// Solo si el marcador sube exactamente una ronda; si salta más (p. ej. al reabrir la app a
+					// mitad de partida) no se sabe cuándo acabó cada una y no se avisa.
+					if (st.Ally + st.Enemy == valBestAlly + valBestEnemy + 1)
+					{
+						RoadPing("ronda", st.Ally + "-" + st.Enemy);
+					}
 					valBestAlly = st.Ally;
 					valBestEnemy = st.Enemy;
 				}
@@ -683,7 +690,7 @@ namespace StreamDelay
 			t.Start();
 		}
 
-		// Aviso al Road Dúo: hora real (UTC, en ms) en que el juego pasó a partida o volvió al menú, y el
+		// Aviso al Road Dúo: hora real (UTC, en ms) en que el juego pasó a partida, acabó una ronda o volvió al menú, y el
 		// delay de ese momento (lo que tarda el público en verlo). Va en segundo plano y no reintenta.
 		private void RoadPing(string fase, string marcador)
 		{
