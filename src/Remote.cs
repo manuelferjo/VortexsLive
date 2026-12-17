@@ -81,6 +81,11 @@ namespace StreamDelay
 			for (int i = 0; i < presets.Length && i < presetSec.Length; i++)
 			{
 				string t = PresetLabel(i);
+				// En el botón (estrecho) "Sin delay" no cabe: "0 s" (en el Mando y el Stream Deck sigue igual).
+				if (t == "Sin delay")
+				{
+					t = "0 s";
+				}
 				bool sel = PresetActive(i);
 				if (presets[i].Text != t || presets[i].Selected != sel)
 				{

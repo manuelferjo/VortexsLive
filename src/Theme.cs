@@ -337,7 +337,7 @@ namespace StreamDelay
 						float w = g.MeasureString(s, f, PointF.Empty, StringFormat.GenericTypographic).Width;
 						if (w > r.Width)
 						{
-							float factor = Math.Max(0.8f, (float)Math.Floor(r.Width / w * 20f) / 20f); // en pasos de 5 % (cada tamaño se guarda en caché)
+							float factor = Math.Max(0.72f, (float)Math.Floor(r.Width / w * 20f) / 20f); // en pasos de 5 % (cada tamaño se guarda en caché)
 							f = Smaller(f, factor);
 						}
 					}
