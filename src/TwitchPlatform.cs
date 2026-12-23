@@ -653,6 +653,19 @@ namespace StreamDelay
 			Api("POST", ApiBase + "/eventsub/subscriptions", H(), body);
 		}
 
+		// Recompensas de Twitch que no son tuyas (resaltar mensaje, desbloquear emote...).
+		public void SubscribeAutomaticRedemptions(string sessionId, string channelLogin)
+		{
+			Dictionary<string, object> body = new Dictionary<string, object>
+			{
+				{ "type", "channel.channel_points_automatic_reward_redemption.add" },
+				{ "version", "2" },
+				{ "condition", new Dictionary<string, object> { { "broadcaster_user_id", BroadcasterId(channelLogin) } } },
+				{ "transport", new Dictionary<string, object> { { "method", "websocket" }, { "session_id", sessionId } } }
+			};
+			Api("POST", ApiBase + "/eventsub/subscriptions", H(), body);
+		}
+
 		public void SubscribeFollows(string sessionId, string channelLogin)
 		{
 			string broadcasterId = BroadcasterId(channelLogin);

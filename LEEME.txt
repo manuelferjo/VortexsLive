@@ -1,7 +1,16 @@
-VORTEXS LIVE 4.44 - delay dinámico y multistream para OBS (by Vortexs)
+VORTEXS LIVE 4.45 - delay dinámico y multistream para OBS (by Vortexs)
 =====================================================================
 
 Abre GUIA.html (doble clic) para ver la guía completa.
+
+Novedades de la 4.45
+- Canjes de puntos en el chat conjunto y en su overlay:
+  * Twitch: tus recompensas y también las de Twitch (resaltar mensaje,
+    desbloquear o modificar un emote, mensaje en modo solo subs).
+  * Kick: los canjes de puntos del canal, con lo que escribió el
+    espectador si la recompensa lo pide.
+  Solo en tu propio canal. En Twitch hay que tener Twitch conectado
+  (Directo -> Título y categoría).
 
 Novedades de la 4.44
 - TikTok: en Ajustes -> Destinos -> TikTok -> Editar eliges de dónde

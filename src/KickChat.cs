@@ -137,6 +137,9 @@ namespace StreamDelay
                     Subscribe("chatrooms." + chatroomId + ".v2");
                     Subscribe("chatrooms." + chatroomId);
                     if (channelId.Length > 0) Subscribe("channel." + channelId);
+                    // Canjes de puntos de Kick: llegan por estos canales (según la versión de Kick).
+                    Subscribe("chatroom_" + chatroomId);
+                    if (channelId.Length > 0) Subscribe("channel_" + channelId);
                     break;
                 case "pusher_internal:subscription_succeeded":
                     hub.SetState("kick", "conectado");
@@ -181,6 +184,7 @@ namespace StreamDelay
                     }
                     break;
                 default:
+                    if (ev.EndsWith("RewardRedeemedEvent", StringComparison.OrdinalIgnoreCase)) { Reward(data); break; }
                     // Kicks (propinas de Kick): el formato puede cambiar, se lee con tolerancia.
                     if (ev.IndexOf("Kicks", StringComparison.OrdinalIgnoreCase) >= 0 || ev.IndexOf("Gift", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
@@ -191,6 +195,27 @@ namespace StreamDelay
                     }
                     break;
             }
+        }
+
+        // Canje de puntos del canal de Kick. Puede llegar por dos canales a la vez: se muestra una vez.
+        string lastReward = ""; DateTime lastRewardAt = DateTime.MinValue;
+        void Reward(object data)
+        {
+            string u = J.S(data, "username");
+            if (u.Length == 0) u = J.S(data, "user", "username");
+            if (u.Length == 0) u = J.S(data, "redeemer", "username");
+            string title = J.S(data, "reward_title");
+            if (title.Length == 0) title = J.S(data, "reward", "title");
+            if (title.Length == 0) title = J.S(data, "title");
+            if (u.Length == 0 || title.Length == 0) return;
+            string key = u + "|" + title + "|" + J.S(data, "user_input");
+            if (key == lastReward && (DateTime.UtcNow - lastRewardAt).TotalSeconds < 5) return;
+            lastReward = key; lastRewardAt = DateTime.UtcNow;
+            long cost = J.N(data, 0, "reward", "cost");
+            if (cost == 0) cost = J.N(data, 0, "cost");
+            string input = J.S(data, "user_input");
+            string text = u + " ha canjeado " + title + (input.Length > 0 ? ": " + input : "");
+            Event("reward", u, text, cost > 0 ? cost.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-ES")) + " pts" : null);
         }
 
         void Event(string kind, string user, string text, string amount)

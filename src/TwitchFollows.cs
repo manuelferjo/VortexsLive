@@ -27,6 +27,8 @@ namespace StreamDelay
                     return;
                 }
                 api.SubscribeRedemptions(sid, channel);
+                try { api.SubscribeAutomaticRedemptions(sid, channel); }
+                catch (Exception ex) { hub.Log("Canjes de puntos de Twitch (resaltar mensaje, emotes): " + ex.Message); }
             }
             catch (Exception ex) { hub.Log("Canjes de puntos de Twitch: " + ex.Message); }
         }
@@ -87,6 +89,34 @@ namespace StreamDelay
                 long cost = J.N(o, 0, "payload", "event", "reward", "cost");
                 // Lo que escribe el espectador (si la recompensa lo pide) llega también como mensaje
                 // normal por el chat, con sus emotes: aquí solo va el canje.
+                hub.Emit(new ChatItem
+                {
+                    t = "ev", p = "twitch", kind = "reward", user = u, uid = J.S(o, "payload", "event", "user_id"),
+                    text = u + " ha canjeado " + title, amount = cost > 0 ? cost.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-ES")) + " pts" : null
+                });
+            }
+            else if (type == "notification" && J.S(o, "metadata", "subscription_type") == "channel.channel_points_automatic_reward_redemption.add")
+            {
+                string u = J.S(o, "payload", "event", "user_name");
+                if (u.Length == 0) u = J.S(o, "payload", "event", "user_login");
+                string rt = J.S(o, "payload", "event", "reward", "type");
+                if (rt.Length == 0) rt = J.S(o, "payload", "event", "reward_type");
+                string title;
+                switch (rt)
+                {
+                    case "send_highlighted_message": title = "Resaltar mi mensaje"; break;
+                    case "single_message_bypass_sub_mode": title = "Enviar un mensaje en modo solo suscriptores"; break;
+                    case "random_sub_emote_unlock": title = "Desbloquear un emote al azar"; break;
+                    case "chosen_sub_emote_unlock": title = "Desbloquear un emote"; break;
+                    case "chosen_modified_sub_emote_unlock": title = "Modificar un emote"; break;
+                    default: title = rt.Length > 0 ? rt.Replace('_', ' ') : "una recompensa de Twitch"; break;
+                }
+                string emote = J.S(o, "payload", "event", "reward", "emote", "name");
+                if (emote.Length == 0) emote = J.S(o, "payload", "event", "unlocked_emote", "name");
+                if (emote.Length > 0) title += " (" + emote + ")";
+                long cost = J.N(o, 0, "payload", "event", "reward", "channel_points");
+                if (cost == 0) cost = J.N(o, 0, "payload", "event", "reward", "cost");
+                // El mensaje resaltado llega también por el chat normal: aquí solo va el canje.
                 hub.Emit(new ChatItem
                 {
                     t = "ev", p = "twitch", kind = "reward", user = u, uid = J.S(o, "payload", "event", "user_id"),
