@@ -351,6 +351,9 @@ static class VerifyChat
         {
             "{\"event\":\"App\\\\Events\\\\ChannelSubscriptionEvent\",\"data\":{\"user\":{\"username\":\"sub3\"},\"months\":2}}",
             "{\"event\":\"App\\\\Events\\\\FollowersUpdated\",\"data\":{\"user\":{\"username\":\"nuevo2\"}}}",
+            "{\"event\":\"App\\\\Events\\\\RewardRedeemedEvent\",\"data\":{\"reward_title\":\"Hidrátate\",\"username\":\"marta\",\"user_input\":\"\",\"reward_background_color\":\"#00e701\"}}",
+            "{\"event\":\"App\\\\Events\\\\RewardRedeemedEvent\",\"data\":{\"reward_title\":\"Hidrátate\",\"username\":\"marta\",\"user_input\":\"\",\"reward_background_color\":\"#00e701\"}}",
+            "{\"event\":\"App\\\\Events\\\\RewardRedeemedEvent\",\"data\":{\"reward\":{\"title\":\"Canción\",\"cost\":500},\"user\":{\"username\":\"pepe\"},\"user_input\":\"la de siempre\"}}",
         };
         foreach (var k in kcNew) { Out.AppendLine(" > " + (k.Length > 60 ? k.Substring(0, 60) : k)); Call(kc, "Handle", k); }
 
