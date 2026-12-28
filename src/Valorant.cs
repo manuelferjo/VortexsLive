@@ -15,6 +15,8 @@ namespace StreamDelay
 		private bool valPredict;
 		private bool valMarkers;
 		private int valPredWindow = 180;
+		// Puntos mínimos en CADA opción para que la predicción valga; si no, se cancela y se devuelven.
+		private int valPredMin = 100;
 
 		// Road Dúo (vortexs.es): al empezar y acabar cada partida se avisa a esta dirección con la hora
 		// exacta y el delay de ese momento, para que los clips de los logros salgan en su sitio del VOD.
@@ -54,6 +56,10 @@ namespace StreamDelay
 			{
 				valPredWindow = Math.Max(30, Math.Min(1800, n));
 			}
+			if (raw.TryGetValue("val_predmin", out v) && int.TryParse(v, out n))
+			{
+				valPredMin = Math.Max(1, Math.Min(1000000, n));
+			}
 			RestorePredState();
 			UpdateValorantWatch();
 		}
@@ -63,6 +69,7 @@ namespace StreamDelay
 			lines.Add("val_pred=" + (valPredict ? "1" : "0"));
 			lines.Add("val_mark=" + (valMarkers ? "1" : "0"));
 			lines.Add("val_predwin=" + valPredWindow);
+			lines.Add("val_predmin=" + valPredMin);
 			lines.Add("val_road=" + valRoadUrl);
 		}
 
@@ -331,10 +338,13 @@ namespace StreamDelay
 					try
 					{
 						long[] pts = twitch.PredictionPoints(pred[0]);
-						if (pts[0] == 0 || pts[1] == 0)
+						int min = Math.Max(1, valPredMin);
+						if (pts[0] >= 0 && pts[1] >= 0 && (pts[0] < min || pts[1] < min))
 						{
 							action = "CANCELED";
-							why = (pts[0] == 0 && pts[1] == 0) ? "nadie apostó" : "solo se apostó a una opción";
+							if (pts[0] == 0 && pts[1] == 0) why = "nadie apostó";
+							else if (min <= 1) why = "solo se apostó a una opción";
+							else why = "hacían falta " + min.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-ES")) + " puntos en cada opción";
 						}
 					}
 					catch (Exception ex)
@@ -742,24 +752,28 @@ namespace StreamDelay
 		// Ventana de opciones (Ajustes → Opciones → VALORANT).
 		private void ValorantDialog()
 		{
-			Form f = DarkForm("VALORANT en Twitch", 460, 560);
+			Form f = DarkForm("VALORANT en Twitch", 460, 614);
 			Card card = new Card
 			{
 				Title = "Predicciones y marcas",
 				Subtitle = "Lee la partida de VALORANT de este PC. Necesita Twitch conectado."
 			};
-			Place(f, card, 20f, 18f, 420f, 370f);
+			Place(f, card, 20f, 18f, 420f, 424f);
 			Toggle tp = new Toggle { Text = "Predicción «¿Ganamos esta partida?» automática", Checked = valPredict };
 			Place(card, tp, 18f, 58f, 384f, 28f);
 			Label(card, "TIEMPO PARA VOTAR", 20f, 92f, 380f);
 			int[] wins = new int[4] { 60, 120, 180, 300 };
 			int pick = Array.IndexOf(wins, valPredWindow);
 			Choice(card, new string[4] { "1 min", "2 min", "3 min", "5 min" }, (pick < 0) ? 2 : pick, 20f, 110f, 86f, delegate(int i) { valPredWindow = wins[i]; SaveConfig(); });
+			Label(card, "MÍNIMO DE PUNTOS EN CADA OPCIÓN (SI NO, SE CANCELA)", 20f, 146f, 380f);
+			int[] mins = new int[4] { 1, 100, 500, 1000 };
+			int mpick = Array.IndexOf(mins, valPredMin);
+			Choice(card, new string[4] { "Alguno", "100", "500", "1.000" }, (mpick < 0) ? 1 : mpick, 20f, 164f, 86f, delegate(int i) { valPredMin = mins[i]; SaveConfig(); });
 			Toggle tm = new Toggle { Text = "Marcas en el VOD al empezar y acabar cada partida", Checked = valMarkers };
-			Place(card, tm, 18f, 150f, 384f, 28f);
-			Box(card, 20f, 184f, 380f, 176f, delegate(Graphics g, Rectangle r)
+			Place(card, tm, 18f, 204f, 384f, 28f);
+			Box(card, 20f, 238f, 380f, 176f, delegate(Graphics g, Rectangle r)
 			{
-				Theme.DrawWrapped(g, "La predicción se abre cuando la partida empieza de verdad (no en selección de agente, por si se esquiva o cambia el mapa) y se resuelve sola al acabar, cuando el público ve el final (con el delay). Si hay empate o remake, o nadie apostó a una de las opciones, se cancela y se devuelven los puntos; si no está claro quién ganó (rendición) te avisa para que la resuelvas tú. Solo en competitivo, sin clasificar, Premier, Swiftplay y Spike Rush. Tus marcas (las automáticas y las de Ctrl+Alt+M) salen en Twitch en el Productor de vídeo, al abrir el VOD, y también se guardan en «Ver mis marcas». Si conectaste Twitch antes de la 4.37, vuelve a conectarlo una vez para dar el permiso de predicciones.", Theme.Body(8f), Theme.Muted, r);
+				Theme.DrawWrapped(g, "La predicción se abre cuando la partida empieza de verdad (no en selección de agente, por si se esquiva o cambia el mapa) y se resuelve sola al acabar, cuando el público ve el final (con el delay). Si hay empate o remake, o alguna opción no llega al mínimo de puntos, se cancela y se devuelven los puntos; si no está claro quién ganó (rendición) te avisa para que la resuelvas tú. Solo en competitivo, sin clasificar, Premier, Swiftplay y Spike Rush. Tus marcas (las automáticas y las de Ctrl+Alt+M) salen en Twitch en el Productor de vídeo, al abrir el VOD, y también se guardan en «Ver mis marcas». Si conectaste Twitch antes de la 4.37, vuelve a conectarlo una vez para dar el permiso de predicciones.", Theme.Body(8f), Theme.Muted, r);
 			});
 			tp.CheckedChanged += delegate
 			{
@@ -773,10 +787,10 @@ namespace StreamDelay
 				UpdateValorantWatch();
 				SaveConfig();
 			};
-			Label(f, "AVISAR DE CADA PARTIDA A (ROAD DÚO, OPCIONAL)", 22f, 398f, 416f);
+			Label(f, "AVISAR DE CADA PARTIDA A (ROAD DÚO, OPCIONAL)", 22f, 452f, 416f);
 			Field road = new Field();
 			road.Box.Text = valRoadUrl;
-			Place(f, road, 20f, 416f, 420f, 34f);
+			Place(f, road, 20f, 470f, 420f, 34f);
 			road.Box.TextChanged += delegate
 			{
 				valRoadUrl = road.Box.Text.Trim();
@@ -784,7 +798,7 @@ namespace StreamDelay
 				SaveConfig();
 			};
 			VButton marks = new VButton { Kind = ButtonKind.Ghost, Text = "Ver mis marcas", FontSize = 9f };
-			Place(f, marks, 20f, 482f, 200f, 36f);
+			Place(f, marks, 20f, 536f, 200f, 36f);
 			marks.Click += delegate
 			{
 				try
@@ -803,7 +817,7 @@ namespace StreamDelay
 				}
 			};
 			VButton close = new VButton { Kind = ButtonKind.Primary, Text = "Listo", FontSize = 9f };
-			Place(f, close, 300f, 482f, 140f, 36f);
+			Place(f, close, 300f, 536f, 140f, 36f);
 			close.Click += delegate { f.Close(); };
 			f.ShowDialog(this);
 		}
